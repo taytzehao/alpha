@@ -1,0 +1,119 @@
+{
+ "id": 444,
+ "name": "gabite",
+ "order": 465,
+ "gender_rate": 4,
+ "capture_rate": 45,
+ "base_happiness": 70,
+ "is_baby": false,
+ "is_legendary": false,
+ "is_mythical": false,
+ "hatch_counter": 40,
+ "has_gender_differences": true,
+ "forms_switchable": false,
+ "growth_rate": {
+  "name": "slow",
+  "url": "https://pokeapi.co/api/v2/growth-rate/1/"
+ },
+ "egg_groups": [
+  {
+   "name": "monster",
+   "url": "https://pokeapi.co/api/v2/egg-group/1/"
+  },
+  {
+   "name": "dragon",
+   "url": "https://pokeapi.co/api/v2/egg-group/14/"
+  }
+ ],
+ "color": {
+  "name": "blue",
+  "url": "https://pokeapi.co/api/v2/pokemon-color/2/"
+ },
+ "shape": {
+  "name": "upright",
+  "url": "https://pokeapi.co/api/v2/pokemon-shape/6/"
+ },
+ "evolves_from_species": {
+  "name": "gible",
+  "url": "https://pokeapi.co/api/v2/pokemon-species/443/"
+ },
+ "evolution_chain": {
+  "url": "https://pokeapi.co/api/v2/evolution-chain/230/"
+ },
+ "habitat": null,
+ "generation": {
+  "name": "generation-iv",
+  "url": "https://pokeapi.co/api/v2/generation/4/"
+ },
+ "flavor_text_entries": [
+  {
+   "flavor_text": "There is a long-held belief that\nmedicine made from its scales will\nheal even incurable illnesses.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   },
+   "version": {
+    "name": "diamond",
+    "url": "https://pokeapi.co/api/v2/version/12/"
+   }
+  },
+  {
+   "flavor_text": "巣穴を　広げるとき　地中から出てきた　宝石の　原石を巣に　ためる　習性を　持つ。",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   },
+   "version": {
+    "name": "legends-za",
+    "url": "https://pokeapi.co/api/v2/version/47/"
+   }
+  },
+  {
+   "flavor_text": "As it digs to expand its nest, it unearths raw gemstones. It has a habit of hoarding these in its nest.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   },
+   "version": {
+    "name": "legends-za",
+    "url": "https://pokeapi.co/api/v2/version/47/"
+   }
+  },
+  {
+   "flavor_text": "光り輝く　ものが　大好きで\n洞窟の　中で　見つけた\n宝を　自分の巣に　ためこむ。",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   },
+   "version": {
+    "name": "x",
+    "url": "https://pokeapi.co/api/v2/version/23/"
+   }
+  }
+ ],
+ "genera": [
+  {
+   "genus": "Cave Pokémon",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   }
+  },
+  {
+   "genus": "ほらあなポケモン",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   }
+  }
+ ],
+ "varieties": [
+  {
+   "is_default": true,
+   "pokemon": {
+    "name": "gabite",
+    "url": "https://pokeapi.co/api/v2/pokemon/444/"
+   }
+  }
+ ]
+}

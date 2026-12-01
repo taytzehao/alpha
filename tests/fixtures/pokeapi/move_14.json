@@ -1,0 +1,64 @@
+{
+ "id": 14,
+ "name": "swords-dance",
+ "accuracy": null,
+ "effect_chance": null,
+ "pp": 20,
+ "priority": 0,
+ "power": null,
+ "damage_class": {
+  "name": "status",
+  "url": "https://pokeapi.co/api/v2/move-damage-class/1/"
+ },
+ "effect_entries": [
+  {
+   "effect": "Raises the user’s Attack by two stages.",
+   "short_effect": "Raises the user’s Attack by two stages.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   }
+  }
+ ],
+ "generation": {
+  "name": "generation-i",
+  "url": "https://pokeapi.co/api/v2/generation/1/"
+ },
+ "meta": {
+  "ailment": {
+   "name": "none",
+   "url": "https://pokeapi.co/api/v2/move-ailment/0/"
+  },
+  "category": {
+   "name": "net-good-stats",
+   "url": "https://pokeapi.co/api/v2/move-category/2/"
+  },
+  "min_hits": null,
+  "max_hits": null,
+  "min_turns": null,
+  "max_turns": null,
+  "drain": 0,
+  "healing": 0,
+  "crit_rate": 0,
+  "ailment_chance": 0,
+  "flinch_chance": 0,
+  "stat_chance": 0
+ },
+ "stat_changes": [
+  {
+   "change": 2,
+   "stat": {
+    "name": "attack",
+    "url": "https://pokeapi.co/api/v2/stat/2/"
+   }
+  }
+ ],
+ "target": {
+  "name": "user",
+  "url": "https://pokeapi.co/api/v2/move-target/7/"
+ },
+ "type": {
+  "name": "normal",
+  "url": "https://pokeapi.co/api/v2/type/1/"
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "id": 443,
+ "name": "gible",
+ "order": 464,
+ "gender_rate": 4,
+ "capture_rate": 45,
+ "base_happiness": 70,
+ "is_baby": false,
+ "is_legendary": false,
+ "is_mythical": false,
+ "hatch_counter": 40,
+ "has_gender_differences": true,
+ "forms_switchable": false,
+ "growth_rate": {
+  "name": "slow",
+  "url": "https://pokeapi.co/api/v2/growth-rate/1/"
+ },
+ "egg_groups": [
+  {
+   "name": "monster",
+   "url": "https://pokeapi.co/api/v2/egg-group/1/"
+  },
+  {
+   "name": "dragon",
+   "url": "https://pokeapi.co/api/v2/egg-group/14/"
+  }
+ ],
+ "color": {
+  "name": "blue",
+  "url": "https://pokeapi.co/api/v2/pokemon-color/2/"
+ },
+ "shape": {
+  "name": "upright",
+  "url": "https://pokeapi.co/api/v2/pokemon-shape/6/"
+ },
+ "evolves_from_species": null,
+ "evolution_chain": {
+  "url": "https://pokeapi.co/api/v2/evolution-chain/230/"
+ },
+ "habitat": null,
+ "generation": {
+  "name": "generation-iv",
+  "url": "https://pokeapi.co/api/v2/generation/4/"
+ },
+ "flavor_text_entries": [
+  {
+   "flavor_text": "It nests in small, horizontal holes\nin cave walls. It pounces to catch\nprey that stray too close.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   },
+   "version": {
+    "name": "diamond",
+    "url": "https://pokeapi.co/api/v2/version/12/"
+   }
+  },
+  {
+   "flavor_text": "洞窟の　小さな　横穴をねぐらにする。　獲物が　近づくと素早く　飛び出して　捕まえる。",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   },
+   "version": {
+    "name": "legends-za",
+    "url": "https://pokeapi.co/api/v2/version/47/"
+   }
+  },
+  {
+   "flavor_text": "It nests in small, horizontal holes in cave walls. It pounces to catch prey that stray too close.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   },
+   "version": {
+    "name": "legends-za",
+    "url": "https://pokeapi.co/api/v2/version/47/"
+   }
+  },
+  {
+   "flavor_text": "地熱で　温められた　横穴で　暮らす。\n敵が　近づくと　穴から　飛び出して\n大口で　かみつく。",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   },
+   "version": {
+    "name": "x",
+    "url": "https://pokeapi.co/api/v2/version/23/"
+   }
+  }
+ ],
+ "genera": [
+  {
+   "genus": "Land Shark Pokémon",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   }
+  },
+  {
+   "genus": "りくザメポケモン",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   }
+  }
+ ],
+ "varieties": [
+  {
+   "is_default": true,
+   "pokemon": {
+    "name": "gible",
+    "url": "https://pokeapi.co/api/v2/pokemon/443/"
+   }
+  }
+ ]
+}

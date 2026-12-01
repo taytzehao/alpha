@@ -1,0 +1,72 @@
+{
+ "id": 11,
+ "name": "water",
+ "damage_relations": {
+  "no_damage_to": [],
+  "half_damage_to": [
+   {
+    "name": "water",
+    "url": "https://pokeapi.co/api/v2/type/11/"
+   },
+   {
+    "name": "grass",
+    "url": "https://pokeapi.co/api/v2/type/12/"
+   },
+   {
+    "name": "dragon",
+    "url": "https://pokeapi.co/api/v2/type/16/"
+   }
+  ],
+  "double_damage_to": [
+   {
+    "name": "ground",
+    "url": "https://pokeapi.co/api/v2/type/5/"
+   },
+   {
+    "name": "rock",
+    "url": "https://pokeapi.co/api/v2/type/6/"
+   },
+   {
+    "name": "fire",
+    "url": "https://pokeapi.co/api/v2/type/10/"
+   }
+  ],
+  "no_damage_from": [],
+  "half_damage_from": [
+   {
+    "name": "steel",
+    "url": "https://pokeapi.co/api/v2/type/9/"
+   },
+   {
+    "name": "fire",
+    "url": "https://pokeapi.co/api/v2/type/10/"
+   },
+   {
+    "name": "water",
+    "url": "https://pokeapi.co/api/v2/type/11/"
+   },
+   {
+    "name": "ice",
+    "url": "https://pokeapi.co/api/v2/type/15/"
+   }
+  ],
+  "double_damage_from": [
+   {
+    "name": "grass",
+    "url": "https://pokeapi.co/api/v2/type/12/"
+   },
+   {
+    "name": "electric",
+    "url": "https://pokeapi.co/api/v2/type/13/"
+   }
+  ]
+ },
+ "generation": {
+  "name": "generation-i",
+  "url": "https://pokeapi.co/api/v2/generation/1/"
+ },
+ "move_damage_class": {
+  "name": "special",
+  "url": "https://pokeapi.co/api/v2/move-damage-class/3/"
+ }
+}

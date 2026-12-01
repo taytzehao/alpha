@@ -1,0 +1,69 @@
+{
+ "id": 17,
+ "name": "dark",
+ "damage_relations": {
+  "no_damage_to": [],
+  "half_damage_to": [
+   {
+    "name": "fighting",
+    "url": "https://pokeapi.co/api/v2/type/2/"
+   },
+   {
+    "name": "dark",
+    "url": "https://pokeapi.co/api/v2/type/17/"
+   },
+   {
+    "name": "fairy",
+    "url": "https://pokeapi.co/api/v2/type/18/"
+   }
+  ],
+  "double_damage_to": [
+   {
+    "name": "ghost",
+    "url": "https://pokeapi.co/api/v2/type/8/"
+   },
+   {
+    "name": "psychic",
+    "url": "https://pokeapi.co/api/v2/type/14/"
+   }
+  ],
+  "no_damage_from": [
+   {
+    "name": "psychic",
+    "url": "https://pokeapi.co/api/v2/type/14/"
+   }
+  ],
+  "half_damage_from": [
+   {
+    "name": "ghost",
+    "url": "https://pokeapi.co/api/v2/type/8/"
+   },
+   {
+    "name": "dark",
+    "url": "https://pokeapi.co/api/v2/type/17/"
+   }
+  ],
+  "double_damage_from": [
+   {
+    "name": "fighting",
+    "url": "https://pokeapi.co/api/v2/type/2/"
+   },
+   {
+    "name": "bug",
+    "url": "https://pokeapi.co/api/v2/type/7/"
+   },
+   {
+    "name": "fairy",
+    "url": "https://pokeapi.co/api/v2/type/18/"
+   }
+  ]
+ },
+ "generation": {
+  "name": "generation-ii",
+  "url": "https://pokeapi.co/api/v2/generation/2/"
+ },
+ "move_damage_class": {
+  "name": "special",
+  "url": "https://pokeapi.co/api/v2/move-damage-class/3/"
+ }
+}

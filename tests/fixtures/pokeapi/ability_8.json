@@ -1,0 +1,27 @@
+{
+ "id": 8,
+ "name": "sand-veil",
+ "is_main_series": true,
+ "generation": {
+  "name": "generation-iii",
+  "url": "https://pokeapi.co/api/v2/generation/3/"
+ },
+ "effect_entries": [
+  {
+   "effect": "Während eines Sandsturms hat ein Pokémon mit dieser Fähigkeit einen um 25% erhöhten Fluchtwert und es nimmt keinen Schaden durch Sandstürme.\n\nDer Bonus zählt nicht als Statuswerte Änderung.\n\nAußerhalb vom Kampf: Wenn ein Pokémon mit dieser Fähigkeit an erster Stelle im Team steht, tauchen im Sandsturm nur halb so viele Pokémon auf.",
+   "short_effect": "Erhöht den Fluchtwert um 25% während eines Sandsturms. Kein Schaden durch Sandstürme.",
+   "language": {
+    "name": "de",
+    "url": "https://pokeapi.co/api/v2/language/6/"
+   }
+  },
+  {
+   "effect": "During a sandstorm, this Pokémon has 1.25× its evasion, and it does not take sandstorm damage regardless of type.\n\nThe evasion bonus does not count as a stat modifier.\n\nOverworld: If the lead Pokémon has this ability, the wild encounter rate is halved in a sandstorm.",
+   "short_effect": "Increases evasion to 1.25× during a sandstorm.  Protects against sandstorm damage.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   }
+  }
+ ]
+}

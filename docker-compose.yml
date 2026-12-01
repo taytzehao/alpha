@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      # Keep cached PokeAPI responses across restarts.
+      - pokeapi-cache:/app/data/cache
+    restart: unless-stopped
+
+volumes:
+  pokeapi-cache:

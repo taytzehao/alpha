@@ -6,6 +6,7 @@ from core.pokedex.pokemon import STAT_KEYS, STAT_LABELS, display_name, stats_at_
 from core.pokedex.profile import describe, legality, weak_to
 from data.pokedex_store import load_learnset
 from ui.components.results import tappable
+from ui.components.scroll_top import scroll_to_top_on_change
 from ui.state import POKEDEX_PAGE, open_pokemon, pokedex, search_session, team
 from ui.theme import TYPE_TINT, bar_pct, esc, inject_css, type_chip
 
@@ -190,3 +191,5 @@ else:
               on_click=add_to_team)
     if full:
         st.caption(f"Your team is full ({season.team_size}/{season.team_size}).")
+
+scroll_to_top_on_change(p.name)

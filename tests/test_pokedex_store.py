@@ -51,3 +51,14 @@ def test_learnset_has_one_row_per_move_with_how_it_is_learned():
     assert shadow_ball.level == 30
     assert "machine" in shadow_ball.methods
     assert moves["hypnosis"].power is None
+
+
+def test_load_pokedex_wires_data_config_and_season_together():
+    from data.pokedex_store import load_pokedex
+
+    dex = load_pokedex()
+
+    assert dex.get("gengar").types == ("ghost", "poison")
+    assert dex.season.id == "S1"
+    assert dex.vocabulary.parse("like gengar fast").text == ""
+    assert not dex.season.is_legal(dex.get("iron-valiant"))

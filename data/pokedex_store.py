@@ -7,8 +7,11 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
+from core.pokedex.pokedex import Pokedex
 from core.pokedex.pokemon import Ability, BaseStats, Pokemon
+from core.pokedex.settings import load_settings
 from core.pokedex.typechart import TypeChart
+from core.pokeleague.season import load_season
 
 DEFAULT_DB = Path(__file__).resolve().parent / "pokeleague.sqlite"
 
@@ -133,3 +136,13 @@ def load_learnset(species: str, db_path: str | Path = DEFAULT_DB) -> list[Learne
         )
         for r in rows
     ]
+
+
+def load_pokedex(db_path: str | Path = DEFAULT_DB) -> Pokedex:
+    """The snapshot plus config/pokedex.toml and the current season's rules."""
+    return Pokedex(
+        load_pokemon(db_path),
+        chart=load_type_chart(db_path),
+        settings=load_settings(),
+        season=load_season(),
+    )

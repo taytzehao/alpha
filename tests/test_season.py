@@ -43,7 +43,7 @@ def test_unknown_species_flag_is_rejected_when_loading():
 def test_season_1_config_file_matches_the_brief():
     s1 = load_season("season1")
 
-    assert (s1.id, s1.level, s1.iv, s1.ev) == ("S1", 50, 31, 0)
+    assert (s1.id, s1.level, s1.iv, s1.ev, s1.team_size) == ("S1", 50, 31, 0, 6)
     assert [(c.over, c.max) for c in s1.tier_caps] == [(550, 1), (500, 2), (450, 4)]
     assert {b.label for b in s1.bans} == {"legendary", "mythical", "paradox", "Ultra Beast"}
     assert s1.ban_reason(mon("kartana", "grass steel", 59, 181, 131, 59, 31, 109)) == "Ultra Beast"

@@ -10,6 +10,9 @@ iv = 31
 ev = 0
 # Natures are always neutral.
 
+[team]
+size = 6
+
 # A Pokémon is banned if any rule matches it. `species_flag` is one of
 # legendary, mythical or baby (flags PokeAPI provides); `pokemon` names
 # species slugs for groups PokeAPI has no flag for.

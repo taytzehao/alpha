@@ -38,6 +38,7 @@ class Season:
     level: int
     iv: int
     ev: int
+    team_size: int
     bans: tuple[Ban, ...]
     tier_caps: tuple[TierCap, ...]  # highest `over` first
 
@@ -63,6 +64,7 @@ class Season:
             level=battle["level"],
             iv=battle["iv"],
             ev=battle["ev"],
+            team_size=raw.get("team", {}).get("size", 6),
             bans=tuple(bans),
             tier_caps=tuple(caps),
         )

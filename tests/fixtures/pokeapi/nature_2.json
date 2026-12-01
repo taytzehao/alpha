@@ -1,0 +1,20 @@
+{
+ "id": 2,
+ "name": "bold",
+ "decreased_stat": {
+  "name": "attack",
+  "url": "https://pokeapi.co/api/v2/stat/2/"
+ },
+ "increased_stat": {
+  "name": "defense",
+  "url": "https://pokeapi.co/api/v2/stat/3/"
+ },
+ "likes_flavor": {
+  "name": "sour",
+  "url": "https://pokeapi.co/api/v2/berry-flavor/5/"
+ },
+ "hates_flavor": {
+  "name": "spicy",
+  "url": "https://pokeapi.co/api/v2/berry-flavor/1/"
+ }
+}

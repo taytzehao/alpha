@@ -1,0 +1,56 @@
+{
+ "id": 89,
+ "name": "earthquake",
+ "accuracy": 100,
+ "effect_chance": null,
+ "pp": 10,
+ "priority": 0,
+ "power": 100,
+ "damage_class": {
+  "name": "physical",
+  "url": "https://pokeapi.co/api/v2/move-damage-class/2/"
+ },
+ "effect_entries": [
+  {
+   "effect": "Inflicts regular damage.\n\nIf the target is in the first turn of Dig, this move will hit with double power.",
+   "short_effect": "Inflicts regular damage and can hit Dig users.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   }
+  }
+ ],
+ "generation": {
+  "name": "generation-i",
+  "url": "https://pokeapi.co/api/v2/generation/1/"
+ },
+ "meta": {
+  "ailment": {
+   "name": "none",
+   "url": "https://pokeapi.co/api/v2/move-ailment/0/"
+  },
+  "category": {
+   "name": "damage",
+   "url": "https://pokeapi.co/api/v2/move-category/0/"
+  },
+  "min_hits": null,
+  "max_hits": null,
+  "min_turns": null,
+  "max_turns": null,
+  "drain": 0,
+  "healing": 0,
+  "crit_rate": 0,
+  "ailment_chance": 0,
+  "flinch_chance": 0,
+  "stat_chance": 0
+ },
+ "stat_changes": [],
+ "target": {
+  "name": "all-other-pokemon",
+  "url": "https://pokeapi.co/api/v2/move-target/9/"
+ },
+ "type": {
+  "name": "ground",
+  "url": "https://pokeapi.co/api/v2/type/5/"
+ }
+}

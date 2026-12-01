@@ -1,0 +1,133 @@
+{
+ "id": 445,
+ "name": "garchomp",
+ "order": 466,
+ "gender_rate": 4,
+ "capture_rate": 45,
+ "base_happiness": 70,
+ "is_baby": false,
+ "is_legendary": false,
+ "is_mythical": false,
+ "hatch_counter": 40,
+ "has_gender_differences": true,
+ "forms_switchable": true,
+ "growth_rate": {
+  "name": "slow",
+  "url": "https://pokeapi.co/api/v2/growth-rate/1/"
+ },
+ "egg_groups": [
+  {
+   "name": "monster",
+   "url": "https://pokeapi.co/api/v2/egg-group/1/"
+  },
+  {
+   "name": "dragon",
+   "url": "https://pokeapi.co/api/v2/egg-group/14/"
+  }
+ ],
+ "color": {
+  "name": "blue",
+  "url": "https://pokeapi.co/api/v2/pokemon-color/2/"
+ },
+ "shape": {
+  "name": "upright",
+  "url": "https://pokeapi.co/api/v2/pokemon-shape/6/"
+ },
+ "evolves_from_species": {
+  "name": "gabite",
+  "url": "https://pokeapi.co/api/v2/pokemon-species/444/"
+ },
+ "evolution_chain": {
+  "url": "https://pokeapi.co/api/v2/evolution-chain/230/"
+ },
+ "habitat": null,
+ "generation": {
+  "name": "generation-iv",
+  "url": "https://pokeapi.co/api/v2/generation/4/"
+ },
+ "flavor_text_entries": [
+  {
+   "flavor_text": "When it folds up its body and\nextends its wings, it looks like a\njet plane. It flies at sonic speed.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   },
+   "version": {
+    "name": "diamond",
+    "url": "https://pokeapi.co/api/v2/version/12/"
+   }
+  },
+  {
+   "flavor_text": "ジェット戦闘機に　負けないスピードで　空を　飛ぶ。狙った　獲物は　逃がさない。",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   },
+   "version": {
+    "name": "legends-za",
+    "url": "https://pokeapi.co/api/v2/version/47/"
+   }
+  },
+  {
+   "flavor_text": "It flies at speeds equal to a jet fighter plane. It never allows its prey to escape.",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   },
+   "version": {
+    "name": "legends-za",
+    "url": "https://pokeapi.co/api/v2/version/47/"
+   }
+  },
+  {
+   "flavor_text": "体を　折り畳み　翼を　伸ばすと\nまるで　ジェット機。\n音速で　飛ぶことが　できる。",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   },
+   "version": {
+    "name": "x",
+    "url": "https://pokeapi.co/api/v2/version/23/"
+   }
+  }
+ ],
+ "genera": [
+  {
+   "genus": "Mach Pokémon",
+   "language": {
+    "name": "en",
+    "url": "https://pokeapi.co/api/v2/language/9/"
+   }
+  },
+  {
+   "genus": "マッハポケモン",
+   "language": {
+    "name": "ja",
+    "url": "https://pokeapi.co/api/v2/language/11/"
+   }
+  }
+ ],
+ "varieties": [
+  {
+   "is_default": true,
+   "pokemon": {
+    "name": "garchomp",
+    "url": "https://pokeapi.co/api/v2/pokemon/445/"
+   }
+  },
+  {
+   "is_default": false,
+   "pokemon": {
+    "name": "garchomp-mega",
+    "url": "https://pokeapi.co/api/v2/pokemon/10058/"
+   }
+  },
+  {
+   "is_default": false,
+   "pokemon": {
+    "name": "garchomp-mega-z",
+    "url": "https://pokeapi.co/api/v2/pokemon/10309/"
+   }
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": 10002,
+ "name": "shadow",
+ "damage_relations": {
+  "no_damage_to": [],
+  "half_damage_to": [],
+  "double_damage_to": [],
+  "no_damage_from": [],
+  "half_damage_from": [],
+  "double_damage_from": []
+ },
+ "generation": {
+  "name": "generation-iii",
+  "url": "https://pokeapi.co/api/v2/generation/3/"
+ },
+ "move_damage_class": null
+}

@@ -91,3 +91,24 @@ def test_sort_survives_tag_changes():
     s.remove("type:ghost")
 
     assert s.filters.sort == "spe"
+
+
+def test_bar_events_carry_the_box_text_so_a_late_keystroke_is_not_lost():
+    s = SearchSession()
+    s.type("fast")
+
+    assert s.handle(VOCAB, {"type": "commit", "text": "fast ghost"}) is None
+    assert tag_labels(s) == ["Type: Ghost", "Speed ≥ 100"]
+
+
+def test_bar_events_map_to_session_actions():
+    s = SearchSession()
+    s.handle(VOCAB, {"type": "type", "text": "not weak to gr"})
+    s.handle(VOCAB, {"type": "pick", "text": "not weak to gr", "key": "not weak to ground", "replace": 4})
+    s.handle(VOCAB, {"type": "example", "text": "", "example": "legal"})
+    s.handle(VOCAB, {"type": "remove", "text": "", "id": "not_weak:ground"})
+    assert tag_labels(s) == ["Legal in S1"]
+
+    s.handle(VOCAB, {"type": "pop", "text": ""})
+    assert tag_labels(s) == []
+    assert s.handle(VOCAB, {"type": "filters", "text": ""}) == "open_filters"

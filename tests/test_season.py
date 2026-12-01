@@ -47,3 +47,9 @@ def test_season_1_config_file_matches_the_brief():
     assert [(c.over, c.max) for c in s1.tier_caps] == [(550, 1), (500, 2), (450, 4)]
     assert {b.label for b in s1.bans} == {"legendary", "mythical", "paradox", "Ultra Beast"}
     assert s1.ban_reason(mon("kartana", "grass steel", 59, 181, 131, 59, 31, 109)) == "Ultra Beast"
+
+
+def test_bst_tiers_split_at_each_cap():
+    assert load_season("season1").bst_tiers() == [
+        ("≤ 450", None, 450), ("451–500", 451, 500), ("501–550", 501, 550), ("> 550", 551, None),
+    ]

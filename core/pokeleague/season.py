@@ -76,6 +76,16 @@ class Season:
     def caps_for(self, bst: int) -> list[TierCap]:
         return [c for c in self.tier_caps if bst > c.over]
 
+    def bst_tiers(self) -> list[tuple[str, int | None, int | None]]:
+        """BST bands between the caps, as (label, min, max) for the filter sheet."""
+        edges = sorted(c.over for c in self.tier_caps)
+        if not edges:
+            return []
+        tiers = [(f"≤ {edges[0]}", None, edges[0])]
+        tiers += [(f"{lo + 1}–{hi}", lo + 1, hi) for lo, hi in zip(edges, edges[1:])]
+        tiers.append((f"> {edges[-1]}", edges[-1] + 1, None))
+        return tiers
+
 
 def load_season(name: str | None = None) -> Season:
     name = name or os.environ.get("POKELEAGUE_SEASON", "season1")

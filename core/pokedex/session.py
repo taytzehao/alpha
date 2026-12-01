@@ -66,3 +66,24 @@ class SearchSession:
     def start_like(self, name: str) -> None:
         self.filters = Filters(like=name)
         self._set_query("")
+
+    def handle(self, vocab: Vocabulary, event: dict) -> str | None:
+        """Apply one search-bar event. Every event carries the box's current text.
+
+        Returns "open_filters" when the bar asks for the filter sheet.
+        """
+        kind = event["type"]
+        self.type(event.get("text", self.query))
+        if kind == "commit":
+            self.commit(vocab, self.query)
+        elif kind == "remove":
+            self.remove(event["id"])
+        elif kind == "pop":
+            self.pop()
+        elif kind == "pick":
+            self.pick(vocab, event["key"], event["replace"])
+        elif kind == "example":
+            self.add_example(vocab, event["example"])
+        elif kind == "filters":
+            return "open_filters"
+        return None

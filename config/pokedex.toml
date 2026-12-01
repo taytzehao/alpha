@@ -1,0 +1,70 @@
+# Words the Pokédex understands in search, and the words it uses to describe
+# a Pokémon. All numbers are base stats. Change them here, not in code.
+
+# Search words that set a stat bound: "fast" means Speed >= 100.
+[[stat_words]]
+words = ["fast", "quick", "speedy"]
+stat = "spe"
+min = 100
+
+[[stat_words]]
+words = ["very fast"]
+stat = "spe"
+min = 120
+
+[[stat_words]]
+words = ["slow"]
+stat = "spe"
+max = 60
+
+# Roles. Bulky: HP + Def + SpD >= min_bulk. Attackers: the attacking stat is
+# >= min_attack and higher than the other attacking stat.
+[roles.bulky]
+label = "Bulky"
+words = ["bulky", "tanky", "tank"]
+min_bulk = 270
+
+[roles.special]
+label = "Special attacker"
+words = ["special attacker", "special"]
+min_attack = 110
+
+[roles.physical]
+label = "Physical attacker"
+words = ["physical attacker", "physical"]
+min_attack = 110
+
+# "Like X" ranking: a weighted mix of stat closeness and shared types.
+[similarity]
+stat_weight = 0.65
+type_weight = 0.35
+# Stat distance (Euclidean, over the six base stats) where closeness hits 0.
+max_distance = 150
+
+# Word ratings on the Pokémon page: the first row whose `min` is reached wins.
+# Speed rates base Speed, power the higher of Atk and SpA, and toughness the
+# average of HP, Def and SpD.
+[ratings]
+# SpA must beat Atk by this much to count as a special attacker (and the
+# other way round), otherwise the Pokémon is mixed.
+style_margin = 10
+
+speed = [
+    { min = 120, word = "Very fast" },
+    { min = 100, word = "Fast" },
+    { min = 80, word = "Fairly quick" },
+    { min = 60, word = "A bit slow" },
+    { min = 0, word = "Slow" },
+]
+power = [
+    { min = 130, word = "Hits very hard", phrase = "hits very hard" },
+    { min = 110, word = "Hits hard", phrase = "hits hard" },
+    { min = 85, word = "Decent hitter", phrase = "hits decently" },
+    { min = 0, word = "Light hitter", phrase = "doesn’t hit very hard" },
+]
+toughness = [
+    { min = 110, word = "Very tough", phrase = "Very hard to knock out." },
+    { min = 90, word = "Tough", phrase = "Hard to knock out." },
+    { min = 70, word = "Average", phrase = "" },
+    { min = 0, word = "Fragile", phrase = "Easy to knock out." },
+]

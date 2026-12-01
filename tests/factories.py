@@ -26,3 +26,22 @@ BLISSEY = mon("blissey", "normal", 255, 10, 10, 75, 135, 55, dex=242)
 SPIRITOMB = mon("spiritomb", "ghost dark", 50, 92, 108, 92, 108, 35, dex=442)
 MEWTWO = mon("mewtwo", "psychic", 106, 110, 90, 154, 90, 130, dex=150, legendary=True)
 SHEDINJA = mon("shedinja", "bug ghost", 1, 90, 45, 30, 30, 40, dex=292)
+
+
+def chart():
+    """The real type chart, from the snapshot."""
+    from data.pokedex_store import load_type_chart
+
+    return load_type_chart()
+
+
+def season():
+    from core.pokeleague.season import load_season
+
+    return load_season("season1")
+
+
+def settings():
+    from core.pokedex.settings import load_settings
+
+    return load_settings()

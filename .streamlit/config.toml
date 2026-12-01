@@ -1,0 +1,18 @@
+# Look and feel. The light/dark screen colours are mirrored in
+# ui/components/phone_shell.css so the phone frame matches the theme.
+
+[client]
+# No deploy button or developer menu: this is an app for trainers, not a dev tool.
+toolbarMode = "minimal"
+
+[theme.light]
+primaryColor = "#E3350D"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F4F6"
+textColor = "#1F2328"
+
+[theme.dark]
+primaryColor = "#FF5A36"
+backgroundColor = "#16171B"
+secondaryBackgroundColor = "#23252B"
+textColor = "#ECEDEE"

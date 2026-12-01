@@ -2,12 +2,15 @@
 
 import streamlit as st
 
+from ui.components.phone_shell import render_phone_shell
+
 st.set_page_config(page_title="PokéLeague", page_icon="⚔️", layout="centered")
 
 pages = [
-    st.Page("ui/pages/pokedex.py", title="Pokédex", icon="🔎", default=True),
-    st.Page("ui/pages/team_builder.py", title="Team Builder", icon="🧩"),
-    st.Page("ui/pages/battle.py", title="Battle", icon="⚔️"),
+    st.Page("ui/pages/pokedex.py", title="Pokédex", icon=":material/menu_book:", default=True),
+    st.Page("ui/pages/pokeleague.py", title="PokéLeague", icon=":material/trophy:"),
 ]
 
-st.navigation(pages).run()
+current = st.navigation(pages, position="hidden")
+render_phone_shell(pages, current)
+current.run()

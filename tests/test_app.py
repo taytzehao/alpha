@@ -62,6 +62,12 @@ def test_active_tab_follows_the_current_page(app):
     assert [link.value for link in app.get_by_key("phone-tab-active").page_link] == ["PokéLeague"]
 
 
+def test_pokemon_pages_keep_the_pokedex_tab_active(app):
+    open_pokemon(app, "gengar")
+
+    assert [link.value for link in app.get_by_key("phone-tab-active").page_link] == ["Pokédex"]
+
+
 def test_committed_tags_filter_the_results(app):
     app.session_state["search"] = SearchSession(
         filters=Filters(types=["ghost", "poison"], like="gengar")

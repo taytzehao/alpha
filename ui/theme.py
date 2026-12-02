@@ -58,9 +58,6 @@ h1 { font-size: 26px !important; font-weight: 600 !important; padding: 0 !import
 .pl-banned { background: #FDECEA; color: #A4281C; }
 .pl-legal { background: #E7F4EA; color: #1E5B2A; }
 
-/* The filter sheet opens at phone width, like the rest of the app. */
-[data-testid="stDialog"] > div { width: min(390px, 100vw); }
-
 /* Tappable rows and cards: an invisible Streamlit button stretched over the content. */
 [class*="st-key-tap_"] { position: relative; }
 [class*="st-key-tap_"] [class*="st-key-go_"] { position: absolute; inset: 0; z-index: 2; margin: 0; }

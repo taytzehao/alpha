@@ -28,19 +28,34 @@ should sit close to the league's own engine. Writing that ourselves would take
 the whole time budget and still be less faithful.
 
 - **API:** `POST /battle` with `{"p1": [set...], "p2": [set...], "seed": 42}`
-  returns `{"winner": "p1" | "p2" | null, "turns", "seed", "log"}`. `log` is
+  returns `{"winner": "p1" | "p2" | null, "turns", "hp", "seed", "log"}`. `log` is
   Showdown's battle protocol, which the Battle page can turn into an explanation.
-  The same teams and seed always replay the same battle.
+  `hp` is each side's average share of HP left, so a loss can still be a close
+  one. The same teams and seed always replay the same battle.
+- **Batches:** `POST /battles` with `{"p1": team, "opponents": [team...],
+  "seeds": [...]}` plays `p1` against every opponent with every seed (at most
+  500 battles) and returns one compact result per battle, without logs. The
+  recommender uses this to score a team against a practice pool.
 - **Sets** use Showdown's shape (`species`, `ability`, `moves`, `level`,
   `nature`, `ivs`, `evs`). PokeAPI names (`mr-mime`, `rough-skin`, `u-turn`) work
   as they are. The season's rules set level, IVs, EVs and nature, so the engine
   knows nothing about seasons.
 - **Format:** `[Gen 9] Custom Game`, with no legality checks because opponents may
-  use any Pokémon. League legality is checked in Python.
-- **Player AI:** for now both sides use Showdown's `RandomPlayerAI`, which picks a
-  random move each turn and only switches when forced. Slot 1 leads.
+  use any Pokémon. League legality is checked in Python. A battle still going at
+  turn 200 is a tie, so two walls can't stall a batch.
+- **Player AI:** `"ai": "random"` (default) is Showdown's `RandomPlayerAI`, which
+  picks a random move. `"ai": "strongest"` attacks with the move expected to do
+  the most damage (power, STAB, type and ability immunities, stats, accuracy)
+  and, when its Pokémon faints, sends in the one that hits the foe hardest. We
+  don't know how the league's engine plays, so the recommender checks teams
+  under both. Neither AI switches by choice, and slot 1 leads.
 - **Speed:** about 90 full 6v6 battles per second on one engine process, including
-  the HTTP round trip (measured locally in Docker, one request at a time).
+  the HTTP round trip (measured locally in Docker, one request at a time). Battles
+  are CPU-bound, so `ENGINE_WORKERS` (2 in compose, one per vCPU) runs that many
+  processes on one port. With 500-battle batches, two workers and two requests in
+  flight, a laptop runs about 350 battles per second with the random AI and 530
+  with the strongest-move AI, whose battles are shorter (12 turns against 19).
+  We plan the 2-vCPU review machine at about half that.
 
 Assumption: Pokémon data shown to users and used for legality comes from
 PokeAPI. Battle mechanics, meaning move effects and damage, come from

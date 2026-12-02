@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from typing import Any
 
 DEFAULT_URL = "http://localhost:3000"
+MAX_BATCH = 500
+"""The most battles the engine runs in one ``/battles`` request."""
 
 Team = Sequence[Mapping[str, Any]]
 
@@ -39,6 +41,28 @@ class BattleResult:
     """Showdown protocol lines (``|move|p1a: Garchomp|Earthquake|...``)."""
 
 
+@dataclass(frozen=True)
+class BattleSummary:
+    """One battle from a batch: our team (p1) against ``opponents[opponent]``."""
+
+    opponent: int
+    seed: int
+    winner: str | None
+    turns: int
+    hp: float
+    """Our team's average share of HP left, 0 to 1."""
+    foe_hp: float
+
+    @property
+    def won(self) -> bool:
+        return self.winner == "p1"
+
+    @property
+    def margin(self) -> float:
+        """HP left minus the foe's: how close the battle was, -1 to 1."""
+        return self.hp - self.foe_hp
+
+
 class BattleEngine:
     def __init__(self, base_url: str, timeout: float = 30.0):
         self.base_url = base_url.rstrip("/")
@@ -48,14 +72,49 @@ class BattleEngine:
     def from_env(cls) -> BattleEngine:
         return cls(os.environ.get("ENGINE_URL", DEFAULT_URL))
 
-    def battle(self, p1: Team, p2: Team, seed: int | None = None) -> BattleResult:
+    def battle(self, p1: Team, p2: Team, seed: int | None = None, ai: str | None = None) -> BattleResult:
         payload: dict[str, Any] = {"p1": [dict(s) for s in p1], "p2": [dict(s) for s in p2]}
         if seed is not None:
             payload["seed"] = seed
+        if ai is not None:
+            payload["ai"] = ai
         body = self._post("/battle", payload)
         return BattleResult(winner=body["winner"], turns=body["turns"], seed=body["seed"], log=body["log"])
 
-    def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def battles(
+        self,
+        p1: Team,
+        opponents: Sequence[Team],
+        seeds: Sequence[int],
+        ai: str = "random",
+        timeout: float | None = None,
+    ) -> list[BattleSummary]:
+        """``p1`` against every opponent with every seed, opponent by opponent.
+
+        Splits the work into requests of at most ``MAX_BATCH`` battles.
+        """
+        if len(seeds) > MAX_BATCH:
+            raise ValueError(f"at most {MAX_BATCH} seeds per call")
+        team = [dict(s) for s in p1]
+        per_request = max(1, MAX_BATCH // max(1, len(seeds)))
+        results = []
+        for start in range(0, len(opponents), per_request):
+            group = [[dict(s) for s in o] for o in opponents[start : start + per_request]]
+            payload = {"p1": team, "opponents": group, "seeds": list(seeds), "ai": ai}
+            for r in self._post("/battles", payload, timeout)["results"]:
+                results.append(
+                    BattleSummary(
+                        opponent=start + r["opponent"],
+                        seed=r["seed"],
+                        winner=r["winner"],
+                        turns=r["turns"],
+                        hp=float(r["hp"]["p1"]),
+                        foe_hp=float(r["hp"]["p2"]),
+                    )
+                )
+        return results
+
+    def _post(self, path: str, payload: dict[str, Any], timeout: float | None = None) -> dict[str, Any]:
         request = urllib.request.Request(
             self.base_url + path,
             data=json.dumps(payload).encode(),
@@ -63,7 +122,7 @@ class BattleEngine:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with urllib.request.urlopen(request, timeout=timeout or self.timeout) as response:
                 return json.load(response)
         except urllib.error.HTTPError as error:
             raise EngineError(_error_message(error)) from error

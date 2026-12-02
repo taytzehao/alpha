@@ -130,12 +130,12 @@ st.html("".join(
 
 section("Damage taken")
 taken = dex.chart.damage_taken(p.types)
-MULTIPLIERS = [(4, "4× weak", "#9A3412"), (2, "2× weak", "#9A3412"), (0.5, "½ resist", "#23408E"),
-               (0.25, "¼ resist", "#23408E"), (0, "Immune", "#23408E")]
+MULTIPLIERS = [(4, "4× weak", "weak"), (2, "2× weak", "weak"), (0.5, "½ resist", "resist"),
+               (0.25, "¼ resist", "resist"), (0, "Immune", "resist")]
 st.html("".join(
-    f'<div class="pl-taken"><b style="color:{color}">{label}</b>'
+    f'<div class="pl-taken"><b class="{kind}">{label}</b>'
     f'<div>{"".join(type_chip(t) for t in taken[m])}</div></div>'
-    for m, label, color in MULTIPLIERS if taken.get(m)
+    for m, label, kind in MULTIPLIERS if taken.get(m)
 ))
 
 section("Moves")

@@ -1,7 +1,7 @@
 """Click-through of the PokéLeague page, driven by Streamlit's AppTest.
 
-Rules, the catalog and team legality are real. League storage, battles and the
-recommender are still stubs, so the page shows sample leagues and answers those
+Rules, the catalog, team legality and the recommender are real. League storage
+and battles are still stubs, so the page shows sample leagues and answers those
 actions with a "Not built yet" toast.
 """
 

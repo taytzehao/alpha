@@ -3,9 +3,22 @@ services:
     build: .
     ports:
       - "8501:8501"
+    environment:
+      ENGINE_URL: http://engine:3000
     volumes:
       # Keep cached PokeAPI responses across restarts.
       - pokeapi-cache:/app/data/cache
+    depends_on:
+      engine:
+        condition: service_healthy
+    restart: unless-stopped
+
+  engine:
+    # Pokémon Showdown's battle simulator behind a small HTTP API.
+    build: ./engine
+    ports:
+      # Only for local development and the integration tests; the app uses the compose network.
+      - "127.0.0.1:3000:3000"
     restart: unless-stopped
 
 volumes:

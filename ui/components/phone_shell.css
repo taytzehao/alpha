@@ -1,0 +1,238 @@
+/*
+ * Phone shell. Desktop: the main block container becomes a 390x844 phone
+ * screen with its own scroll, and the status bar and tab bar are fixed to its
+ * top and bottom edges. Phones (<= 480px wide): no frame, the app fills the
+ * screen and the tab bar sits at the bottom of the viewport.
+ *
+ * Screen colours mirror [theme.light] / [theme.dark] in .streamlit/config.toml.
+ */
+
+:root {
+  --phone-w: 390px;
+  --phone-h: 844px;
+  --phone-radius: 48px;
+  --bezel: 10px;
+  --desk-gap: 24px;
+  --status-h: 44px;
+  --tabbar-h: 76px;
+  /* Shrink the screen to fit short laptop windows, keep it centred. */
+  --screen-h: min(var(--phone-h), 100vh - 2 * (var(--desk-gap) + var(--bezel)));
+  --screen-y: calc((100vh - var(--screen-h)) / 2);
+
+  --desk-bg: #e4e6eb;
+  --screen-bg: #ffffff;
+  --bezel-color: #1c1c1e;
+  --chrome-bg: rgba(255, 255, 255, 0.94);
+  --chrome-border: rgba(0, 0, 0, 0.08);
+  --chrome-text: #1f2328;
+  --tab-muted: #6b7280;
+  --tab-active: #e3350d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk-bg: #0a0b0d;
+    --screen-bg: #16171b;
+    --bezel-color: #2c2c2e;
+    --chrome-bg: rgba(22, 23, 27, 0.94);
+    --chrome-border: rgba(255, 255, 255, 0.08);
+    --chrome-text: #ecedee;
+    --tab-muted: #9ca3af;
+    --tab-active: #ff5a36;
+  }
+}
+
+/* Streamlit's own chrome does not belong on a phone. */
+.stApp [data-testid="stHeader"],
+.stApp [data-testid="stDecoration"] {
+  display: none;
+}
+
+/* ---------- Desk and phone frame (desktop) ---------- */
+
+.stApp,
+.stApp [data-testid="stMain"] {
+  background: var(--desk-bg);
+}
+
+.stApp [data-testid="stMain"] {
+  overflow: hidden;
+}
+
+.stApp [data-testid="stMainBlockContainer"] {
+  box-sizing: border-box;
+  width: var(--phone-w);
+  max-width: var(--phone-w);
+  height: var(--screen-h);
+  margin: var(--screen-y) auto 0;
+  padding: calc(var(--status-h) + 12px) 20px calc(var(--tabbar-h) + 20px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--screen-bg);
+  border-radius: var(--phone-radius);
+  box-shadow:
+    0 0 0 var(--bezel) var(--bezel-color),
+    0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+.stApp [data-testid="stMainBlockContainer"]::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Status bar ---------- */
+
+.stApp .st-key-phone-statusbar {
+  position: fixed;
+  z-index: 100;
+  top: var(--screen-y);
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--phone-w);
+  height: var(--status-h);
+  gap: 0;
+  background: var(--chrome-bg);
+  border-radius: var(--phone-radius) var(--phone-radius) 0 0;
+  pointer-events: none;
+}
+
+.phone-statusbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--status-h);
+  padding: 0 28px;
+  color: var(--chrome-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.phone-island {
+  width: 110px;
+  height: 28px;
+  border-radius: 14px;
+  background: #000;
+}
+
+.phone-icons {
+  justify-self: end;
+  display: flex;
+  gap: 4px;
+}
+
+.phone-icon {
+  font-family: "Material Symbols Rounded";
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* ---------- Bottom tab bar ---------- */
+
+.stApp .st-key-phone-tabbar {
+  position: fixed;
+  z-index: 100;
+  bottom: var(--screen-y);
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: var(--phone-w);
+  height: var(--tabbar-h);
+  padding: 6px 16px 20px;
+  justify-content: center;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--chrome-border);
+  border-radius: 0 0 var(--phone-radius) var(--phone-radius);
+  backdrop-filter: blur(12px);
+}
+
+/* Home indicator. */
+.stApp .st-key-phone-tabbar::after {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--chrome-text);
+  opacity: 0.35;
+}
+
+/* Keep the tabs side by side; Streamlit stacks columns below 640px. */
+.stApp .st-key-phone-tabbar [data-testid="stHorizontalBlock"] {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.stApp .st-key-phone-tabbar [data-testid="stColumn"] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.stApp .st-key-phone-tabbar [data-testid="stElementContainer"] {
+  width: 100%;
+}
+
+.stApp .st-key-phone-tabbar [data-testid="stPageLink-NavLink"] {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  padding: 4px 0;
+  background: transparent;
+}
+
+.stApp .st-key-phone-tabbar [data-testid="stPageLink-NavLink"] p {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tab-muted);
+}
+
+.stApp .st-key-phone-tabbar [data-testid="stIconMaterial"] {
+  font-size: 26px;
+  color: var(--tab-muted);
+}
+
+.stApp .st-key-phone-tab-active [data-testid="stPageLink-NavLink"] p,
+.stApp .st-key-phone-tab-active [data-testid="stIconMaterial"] {
+  color: var(--tab-active);
+  font-weight: 700;
+}
+
+/* ---------- Real phones: drop the frame ---------- */
+
+@media (max-width: 480px) {
+  .stApp,
+  .stApp [data-testid="stMain"] {
+    background: var(--screen-bg);
+  }
+
+  .stApp [data-testid="stMain"] {
+    overflow: auto;
+  }
+
+  .stApp [data-testid="stMainBlockContainer"] {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    padding: 24px 16px calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom));
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .stApp .st-key-phone-statusbar {
+    display: none;
+  }
+
+  .stApp .st-key-phone-tabbar {
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+}

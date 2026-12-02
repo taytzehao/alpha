@@ -39,6 +39,29 @@ def test_app_boots_on_pokedex_page_listing_every_species(app):
     assert "1025 Pokémon" in html(app)
 
 
+def test_bottom_tabs_link_to_pokedex_and_pokeleague(app):
+    app.run()
+
+    assert [link.value for link in app.page_link] == ["Pokédex", "PokéLeague"]
+
+
+def test_pokeleague_tab_renders_its_page(app):
+    app.run()
+
+    app.switch_page("ui/pages/pokeleague.py").run()
+
+    assert not app.exception
+    assert app.title[0].value == "PokéLeague"
+
+
+def test_active_tab_follows_the_current_page(app):
+    app.run()
+    assert [link.value for link in app.get_by_key("phone-tab-active").page_link] == ["Pokédex"]
+
+    app.switch_page("ui/pages/pokeleague.py").run()
+    assert [link.value for link in app.get_by_key("phone-tab-active").page_link] == ["PokéLeague"]
+
+
 def test_committed_tags_filter_the_results(app):
     app.session_state["search"] = SearchSession(
         filters=Filters(types=["ghost", "poison"], like="gengar")

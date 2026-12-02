@@ -2,20 +2,18 @@
 
 import streamlit as st
 
+from ui.components.phone_shell import render_phone_shell
+
 st.set_page_config(page_title="PokéLeague", page_icon="⚔️", layout="centered")
 
-pokedex = st.Page("ui/pages/pokedex.py", title="Pokédex", icon="🔎", default=True)
-menu = [
-    pokedex,
-    st.Page("ui/pages/team_builder.py", title="Team Builder", icon="🧩"),
-    st.Page("ui/pages/battle.py", title="Battle", icon="⚔️"),
+pages = [
+    st.Page("ui/pages/pokedex.py", title="Pokédex", icon=":material/menu_book:", default=True),
+    st.Page("ui/pages/pokeleague.py", title="PokéLeague", icon=":material/trophy:"),
 ]
 # Each Pokémon page is /pokemon?name=<species>. It is reached from results,
-# so it is left out of the menu.
+# so it gets no tab.
 pokemon = st.Page("ui/pages/pokemon.py", title="Pokémon", url_path="pokemon")
 
-page = st.navigation([*menu, pokemon], position="hidden")
-with st.sidebar:
-    for item in menu:
-        st.page_link(item)
-page.run()
+current = st.navigation([*pages, pokemon], position="hidden")
+render_phone_shell(pages, current)
+current.run()

@@ -56,10 +56,151 @@ the whole time budget and still be less faithful.
   flight, a laptop runs about 350 battles per second with the random AI and 530
   with the strongest-move AI, whose battles are shorter (12 turns against 19).
   We plan the 2-vCPU review machine at about half that.
+- **Memory:** a worker idles at about 160 MB, but left alone it lets garbage
+  grow to about 550 MB before collecting. In a 1 GB rehearsal that got a
+  worker killed mid-race. The image caps each worker's heap at 256 MB
+  (`NODE_OPTIONS`), and the engine then peaked at about 720 MB under level-100
+  battles. If a worker still dies, the cluster starts another and the
+  recommender resends the request once.
 
 Assumption: Pokémon data shown to users and used for legality comes from
 PokeAPI. Battle mechanics, meaning move effects and damage, come from
 Showdown's own data.
+
+## Team recommender (optimisation)
+
+"AI: build the strongest team" in the builder, and the command-line builder
+behind `season1-team.json`, run the same pipeline against one shared deadline:
+
+| Phase | What happens | Season 1, 100 s on 2 cores: done at |
+|---|---|---|
+| Sets and matchup table | One set per allowed Pokémon (best own ability, then the damaging moves that most raise coverage of the practice pool's types). A numpy model then scores every set 1-v-1 against every practice-pool member. | 0.9 s: 895 sets |
+| Greedy team | Adds the member that raises the team score most, while the tier caps allow it. Legal from the first second. | 1.6 s |
+| Shortlist | OR-Tools CP-SAT maximises the same score exactly, with team size and every tier cap as constraints, then re-solves with "share at most size − 2 members" (4 of 6) to get 16 different strong teams. | 9.9 s: 16 teams |
+| Race | The battle engine plays the shortlist against the practice pool by successive halving. All teams in a round meet the same opponents and seeds under both AIs, and the better half goes through. | 89.0 s: 21,748 battles in 4 rounds at 253/s |
+| Lead | A short race between the winner's six possible leads. | 99.0 s |
+
+**The team score** counts, for each threat, how many members counter it (win
+the 1-v-1 at least 60% of the time), at most two, weighted by how often the
+threat appears. Half of the members' average win chance is added so all-round
+strength breaks ties. Two answers to a threat beat one because the first may
+already have fainted; a third adds nothing.
+
+**The 1-v-1 model** uses the mainline damage formula at the season's level,
+IVs and EVs. It includes STAB, type effectiveness, the average roll and crit,
+accuracy, multi-hit moves, and a few abilities (Huge Power, Adaptability,
+Technician, Intimidate, Multiscale, Thick Fat, Levitate and other immunities,
+Truant). From those it estimates turns to KO each way and gives half a turn to
+whoever moves first (speed or priority). It blends each side's best and average
+move, because we don't know how the league's engine chooses. It ignores status
+moves, stat changes, items, weather and switching, which is why the battle
+simulator has the last word.
+
+**Ranking in the race:** win rate first. Win rates within noise of each other
+(1/√battles) count as tied, and ties go to the larger average HP margin, so a
+team that loses narrowly ranks above one that is wiped out.
+
+**Why this approach.** The search space is about 900 Pokémon choose 6 under
+caps. The cheap model can score all of it, but only the simulator knows what
+actually wins. So the model and the exact solver narrow the field to 16
+different teams in seconds, and the simulator spends the remaining time
+choosing among them. Every phase leaves a legal team behind (greedy, then
+solver, then race). If the engine is down or fails mid-race, the latest team
+stands. Rules are data: bans filter the candidates, tier caps and team size
+become solver constraints, and level, IVs, EVs and the move limit feed the sets
+and the damage model. A new season needs a JSON file, not code.
+
+**The practice pool.** The league's opponent pool is secret but described as
+"evolved, competitive Pokémon". `data/practice_pool.json` stands in for it:
+200 seeded teams of six fully evolved Pokémon with BST 470+, legendaries
+included because opponents ignore the rules. A quarter of the teams are held
+out and never seen by the recommender, so the win rate against them is an
+honest estimate for our pool. Its distance from the league's pool is the
+biggest uncertainty we can't measure. In a season of smaller teams, each
+practice team fields its first members up to the season's team size.
+
+**Evidence.**
+
+*Two-minute rehearsal.* Each ruleset ran with the app and the engine pinned
+to the same 2 CPU cores, the engine limited to 1 GB, and a 100 s budget
+(`--rules config/seasons/examples/<name>.json --budget 100`):
+
+| Ruleset | Wall time | Battles | Win rate in the race | Team |
+|---|---|---|---|---|
+| Season 1 | 99.96 s | 21,748 at 253/s | 61% | Ursaluna, Garchomp, Staraptor, Escavalier, Azumarill, Clodsire |
+| `level-100-open` | 99.20 s | 20,890 at 227/s | 91% | Garchomp, Lugia, Gouging Fire, Salamence, Flutter Mane, Landorus |
+| `tight-caps-banned-moves` | 101.82 s | 21,938 at 251/s | 42% | Ursaluna, Staraptor, Escavalier, Granbull, Diggersby, Rotom |
+| `little-trio` | 99.91 s | 47,852 at 524/s | 64% | Garchomp, Medicham, Granbull |
+
+Peak memory was about 740 MB for the engine and 200 MB for the app. Wall
+time includes starting the container. The lead race can finish a request or
+two past the budget, so a 100 s budget ends by about 102 s, well inside the
+brief's 2 minutes.
+
+*Does the cheap model rank teams like the simulator?* We played 12 random
+legal Season 1 teams, the greedy team, and the 16 shortlisted teams against
+every held-out practice team, 10 seeds under each AI:
+
+- Random legal teams win about 1% (the best 9%). Every shortlisted team wins
+  50–62%. Across all of them, model score and held-out win rate have a
+  Spearman rank correlation of 0.82.
+- Inside the shortlist, where model scores differ by under 2%, the
+  correlation is 0.13. The model finds the right neighbourhood but can't
+  pick within it. The solver's own top team wins 52%; the race's pick in the
+  rehearsal above wins 61.5%, second best of the 17.
+- The two AIs disagree about which shortlisted teams are best (rank
+  correlation −0.26 between them), which is why the race plays under both.
+
+*Season 1 submission.* `season1-team.json` came from a 30-minute budget
+(`--budget 1800 --estimate`). The race had its winner after 759 s and
+298,200 battles, and the lead race ended at 1,241 s, so the run stopped early.
+It picked the same team as the 100 s rehearsal: Garchomp (lead), Ursaluna,
+Staraptor, Escavalier, Azumarill and Clodsire. Against the 50 held-out
+practice teams it never saw, 10 seeds under each AI:
+
+| AI | Win rate | 95% range (over opponents) |
+|---|---|---|
+| Random moves | 63% | 57–68% |
+| Strongest move | 60% | 50–71% |
+| Both | **62%** | **54–69%** |
+
+That is our expected win rate against a pool like the practice pool. The
+league's pool and AI are unknown, so treat it as an estimate, not a promise.
+`season1-team-report.json` holds the run's phase timings and these figures.
+
+**What didn't work, and what changed.**
+
+- Reading the foe from the AI's own protocol stream: a request can arrive
+  before the log lines for its turn, so the strongest-move AI reads the live
+  `Battle` object instead.
+- Building sets in pure Python took 8 s for Season 1. With numpy it takes 0.4 s.
+- Slaking topped the first matchup table, because Truant wasn't modelled. It is now.
+- With a short budget, the solver sometimes found no team in its time slice. It
+  now starts from the greedy team as a hint, and the first solve gets half the
+  time.
+
+**Assumptions and limits.** Sets have no items and no status moves. Moves come
+from the Pokémon's learnset in any game, so a set may use a move that the
+latest games dropped (for example Magnet Bomb); a league engine that checks
+Gen 9 learnsets would reject it. Opponents are default forms. The battle AIs
+never switch by choice.
+
+**Running it.**
+
+```bash
+# Season 1 submission, plus a held-out win-rate estimate (engine running)
+docker compose up -d engine
+ENGINE_URL=http://localhost:3000 .venv/bin/python -m core.pokeleague.recommend --rules season1 --budget 1800 --estimate
+
+# An unseen ruleset, within the brief's 2 minutes (season2.json in the current folder;
+# the team file and its run report are written next to it)
+docker compose run --rm -v "$PWD":/work app python -m core.pokeleague.recommend --rules /work/season2.json --budget 100 --out /work/season2-team.json
+```
+
+The builder's AI button uses a 30-second budget (`POKELEAGUE_AI_BUDGET`) and
+remembers its answer per ruleset. `config/seasons/examples/` holds three
+rulesets to rehearse with: level 100 with full EVs; tight caps with the usual
+favourites and their moves banned; and a team of three with two moves each.
 
 ## Development
 

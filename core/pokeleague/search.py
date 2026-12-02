@@ -144,14 +144,23 @@ def _prune(problem: Problem) -> list[int]:
     return sorted(keep)
 
 
-def shortlist(problem: Problem, k: int = 16, time_limit: float = 10.0) -> list[list[int]]:
-    """Up to ``k`` strong, legal, different teams (candidate indices), best first, within ``time_limit`` seconds."""
+def shortlist(
+    problem: Problem,
+    k: int = 16,
+    time_limit: float = 10.0,
+    hint: Sequence[int] | None = None,
+) -> list[list[int]]:
+    """Up to ``k`` strong, legal, different teams (candidate indices), best first, within ``time_limit`` seconds.
+
+    ``hint`` (say, the greedy team) gives the solver a legal start, so even a
+    tiny time limit returns a team. The first solve gets half the time.
+    """
     from ortools.sat.python import cp_model
 
     _check_enough(problem)
     deadline = time.monotonic() + time_limit
     rules, size = problem.rules, problem.rules.team_size
-    pool = _prune(problem)
+    pool = sorted(set(_prune(problem)) | set(hint or ()))
 
     model = cp_model.CpModel()
     x = {c: model.new_bool_var(f"x{c}") for c in pool}
@@ -167,6 +176,8 @@ def shortlist(problem: Problem, k: int = 16, time_limit: float = 10.0) -> list[l
     solo = problem.solo
     objective += [round(SCALE * SOLO_WEIGHT * solo[c] / size) * x[c] for c in pool]
     model.maximize(sum(objective))
+    for c in pool if hint else ():
+        model.add_hint(x[c], c in hint)
 
     max_shared = size - 2 if size >= 3 else size - 1
     teams: list[list[int]] = []
@@ -175,7 +186,7 @@ def shortlist(problem: Problem, k: int = 16, time_limit: float = 10.0) -> list[l
         if remaining <= 0.05:
             break
         solver = cp_model.CpSolver()
-        solver.parameters.max_time_in_seconds = remaining / (k - i)
+        solver.parameters.max_time_in_seconds = remaining / 2 if i == 0 else remaining / (k - i)
         solver.parameters.num_workers = SOLVER_WORKERS
         status = solver.solve(model)
         if status == cp_model.INFEASIBLE and not teams:
@@ -185,4 +196,6 @@ def shortlist(problem: Problem, k: int = 16, time_limit: float = 10.0) -> list[l
         team = sorted(c for c in pool if solver.value(x[c]))
         teams.append(team)
         model.add(sum(x[c] for c in team) <= max_shared)
+    if not teams and hint:
+        teams = [sorted(hint)]  # out of time before the first solve: the hint is still legal
     return teams

@@ -1,0 +1,83 @@
+/*
+ * PokéLeague page, on top of phone_shell.css (which defines --tabbar-h,
+ * --screen-bg and --chrome-border).
+ */
+
+/*
+ * --pl-gutter is phone_shell.css's side padding. --pl-bar-bottom is where the
+ * action bar sticks. Sticky offsets are measured inside the scroll container's
+ * padding: on desktop the phone screen itself scrolls and its bottom padding
+ * already clears the tab bar (plus 20px); on phones the page scrolls with no
+ * padding, so the bar has to clear the fixed tab bar itself.
+ */
+.stApp {
+  --pl-gutter: 20px;
+  --pl-bar-bottom: -20px;
+}
+
+@media (max-width: 480px) {
+  .stApp {
+    --pl-gutter: 16px;
+    --pl-bar-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* App bar on the league screen: a compact brand, not a page-sized title. */
+.stApp .st-key-pl-brand h1 {
+  font-size: 1.9rem;
+  padding: 0;
+}
+
+/*
+ * Primary actions sit in a bar pinned to the bottom of the screen, above the
+ * tab bar. Streamlit wraps every container in a stLayoutWrapper of the same
+ * height, so the wrapper is what has to stick.
+ */
+.stApp [data-testid="stLayoutWrapper"]:has(> .st-key-pl-actionbar) {
+  position: sticky;
+  bottom: var(--pl-bar-bottom);
+  z-index: 50;
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--pl-gutter));
+  max-width: none;
+  margin: 0 calc(-1 * var(--pl-gutter));
+  padding: 10px var(--pl-gutter) 12px;
+  background: var(--screen-bg);
+  border-top: 1px solid var(--chrome-border);
+}
+
+/* One row per bar: text takes what the buttons leave, and wraps inside it. */
+.stApp .st-key-pl-actionbar [data-testid="stHorizontalBlock"] {
+  flex-wrap: nowrap;
+}
+
+.stApp .st-key-pl-actionbar [data-testid="stHorizontalBlock"] > [data-testid="stElementContainer"]:has([data-testid="stMarkdownContainer"]):not(:has(button)) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Toasts ("Not built yet", "Saved") drop in at the top of the phone screen, not the desktop's corner. */
+[data-testid="stToastContainer"] {
+  top: calc(var(--screen-y) + var(--status-h) + 8px);
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  width: min(336px, calc(var(--phone-w) - 2 * var(--pl-gutter)));
+  transform: translateX(-50%);
+}
+
+@media (max-width: 480px) {
+  [data-testid="stToastContainer"] {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    width: calc(100% - 2 * var(--pl-gutter));
+  }
+}
+
+/* Pushed screens are full screen, like the mock: no tab bar, back button at the top. */
+.stApp:has(.st-key-pl-screen-new_league, .st-key-pl-screen-builder, .st-key-pl-screen-battle, .st-key-pl-screen-report) {
+  --tabbar-h: 0px;
+}
+
+.stApp:has(.st-key-pl-screen-new_league, .st-key-pl-screen-builder, .st-key-pl-screen-battle, .st-key-pl-screen-report) .st-key-phone-tabbar {
+  display: none;
+}

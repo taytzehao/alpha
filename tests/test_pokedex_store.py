@@ -1,6 +1,6 @@
 """Reads the committed PokeAPI snapshot, so these double as data checks."""
 
-from data.pokedex_store import load_learnset, load_learnsets, load_pokemon, load_type_chart
+from data.pokedex_store import load_final_evolutions, load_learnset, load_learnsets, load_pokemon, load_type_chart
 
 
 def by_name():
@@ -51,6 +51,23 @@ def test_learnset_has_one_row_per_move_with_how_it_is_learned():
     assert shadow_ball.level == 30
     assert "machine" in shadow_ball.methods
     assert moves["hypnosis"].power is None
+
+
+def test_learned_moves_carry_priority_and_hit_counts():
+    dragapult = {m.name: m for m in load_learnset("dragapult")}
+    dragonite = {m.name: m for m in load_learnset("dragonite")}
+
+    assert (dragapult["dragon-darts"].min_hits, dragapult["dragon-darts"].max_hits) == (2, 2)
+    assert dragonite["extreme-speed"].priority == 2
+    assert dragonite["earthquake"].min_hits is None
+
+
+def test_final_evolutions_are_species_nothing_evolves_from():
+    final = load_final_evolutions()
+
+    assert len(final) == 568
+    assert {"garchomp", "dragapult", "tauros"} <= final
+    assert not {"gible", "gabite", "dreepy"} & final
 
 
 def test_every_learnset_loads_in_one_go_keyed_by_species():

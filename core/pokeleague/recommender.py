@@ -9,11 +9,10 @@ STUB: not built yet.
 from __future__ import annotations
 
 from core.pokeleague.rules import LeagueRules
+from core.pokeleague.search import RecommenderError
 from core.pokeleague.team import Team
 
-
-class RecommenderError(RuntimeError):
-    """No legal team exists under the rules (for example, the bans leave too few Pokémon)."""
+__all__ = ["RecommenderError", "recommend_team"]
 
 
 def recommend_team(rules: LeagueRules, name: str = "AI team") -> Team:

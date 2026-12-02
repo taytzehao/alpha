@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const {after, before, describe, it} = require('node:test');
 
-const {createServer} = require('../src/server');
+const {createServer, workerCount} = require('../src/server');
 
 const set = (species, ability, moves) => ({species, ability, moves, level: 50});
 
@@ -17,11 +17,15 @@ describe('engine HTTP API', () => {
 
   after(() => new Promise(resolve => server.close(resolve)));
 
-  const postBattle = body => fetch(`${baseUrl}/battle`, {
+  const post = path => body => fetch(`${baseUrl}${path}`, {
     method: 'POST',
     headers: {'content-type': 'application/json'},
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
+  const postBattle = post('/battle');
+  const postBattles = post('/battles');
+  const garchomp = set('garchomp', 'rough-skin', ['earthquake']);
+  const magikarp = set('magikarp', 'swift-swim', ['splash']);
 
   it('reports health', async () => {
     const response = await fetch(`${baseUrl}/health`);
@@ -72,9 +76,64 @@ describe('engine HTTP API', () => {
     assert.deepEqual(await response.json(), {error: 'body must be JSON'});
   });
 
+  it('runs a battle with the strongest-move AI', async () => {
+    const response = await postBattle({p1: [garchomp], p2: [magikarp], seed: 3, ai: 'strongest'});
+
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).winner, 'p1');
+  });
+
+  it('runs a batch of battles against every opponent with every seed', async () => {
+    const response = await postBattles({p1: [garchomp], opponents: [[magikarp], [magikarp]], seeds: [1, 2, 3]});
+
+    assert.equal(response.status, 200);
+    const {results} = await response.json();
+    assert.equal(results.length, 6);
+    assert.deepEqual(Object.keys(results[0]).sort(), ['hp', 'opponent', 'seed', 'turns', 'winner']);
+  });
+
+  it('labels errors in a batch by opponent', async () => {
+    const response = await postBattles({
+      p1: [garchomp],
+      opponents: [[magikarp], [set('notamon', 'swift-swim', ['splash'])]],
+      seeds: [1],
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), {error: "opponents[1][0]: unknown species 'notamon'"});
+  });
+
+  it('caps a batch at 500 battles and checks its seeds and AI', async () => {
+    const seeds = Array.from({length: 251}, (_, i) => i);
+    const response = await postBattles({p1: [garchomp], opponents: [[magikarp], [magikarp]], seeds, ai: 'clever'});
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), {
+      error: "ai must be 'random' or 'strongest'; at most 500 battles per request (got 502)",
+    });
+  });
+
+  it('needs at least one opponent and one seed', async () => {
+    const response = await postBattles({p1: [garchomp], opponents: [], seeds: ['x']});
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), {
+      error: 'opponents must be a non-empty list of teams; seeds must be a non-empty list of integers from 0 to 4294967295',
+    });
+  });
+
   it('returns 404 for unknown routes', async () => {
     const response = await fetch(`${baseUrl}/nope`);
 
     assert.equal(response.status, 404);
+  });
+});
+
+describe('workerCount', () => {
+  it('reads ENGINE_WORKERS and defaults to one process', () => {
+    assert.equal(workerCount({ENGINE_WORKERS: '2'}), 2);
+    assert.equal(workerCount({}), 1);
+    assert.equal(workerCount({ENGINE_WORKERS: 'many'}), 1);
+    assert.equal(workerCount({ENGINE_WORKERS: '0'}), 1);
   });
 });

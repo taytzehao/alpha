@@ -1,0 +1,17 @@
+{
+  "season": "S1",
+  "name": "Season 1",
+  "team_size": 6,
+  "max_moves": 4,
+  "level": 50,
+  "iv": 31,
+  "ev": 0,
+  "banned_categories": ["legendary", "mythical", "paradox", "ultra-beast"],
+  "banned_pokemon": [],
+  "banned_moves": [],
+  "tier_caps": [
+    {"bst_over": 550, "max": 1},
+    {"bst_over": 500, "max": 2},
+    {"bst_over": 450, "max": 4}
+  ]
+}

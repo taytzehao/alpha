@@ -108,6 +108,21 @@ def test_new_league_form_starts_from_season_1_rules():
     assert caps == [(1, 550), (2, 500), (4, 450)]
 
 
+def test_creating_a_league_lists_what_to_fix():
+    at = click(click(open_page(), "new_league"), "nl_create")
+
+    assert "Name is required." in text(at)
+    assert toasts(at) == []
+
+
+def test_a_checked_league_reaches_storage_which_is_not_built_yet():
+    at = click(open_page(), "new_league")
+    at.text_input(key="nl_name").input("Season 2")
+    at = click(at, "nl_create")
+
+    assert toasts(at) == ["Not built yet: creating leagues."]
+
+
 # --- Team builder -----------------------------------------------------------------
 
 
@@ -209,7 +224,6 @@ def test_report_back_returns_to_the_battles_list():
 STUBBED_ACTIONS = {
     "the team recommender": ["build_team", "builder_ai"],
     "saving teams": ["build_team", "builder_save"],
-    "creating leagues": ["new_league", "nl_create"],
     "exporting teams": ["export:S1:Speedsters"],
     "deleting teams": ["delete:S1:Speedsters", "confirm_delete:S1:Speedsters"],
 }

@@ -16,6 +16,9 @@ services:
   engine:
     # Pokémon Showdown's battle simulator behind a small HTTP API.
     build: ./engine
+    environment:
+      # One process per vCPU: battles are CPU-bound.
+      ENGINE_WORKERS: 2
     ports:
       # Only for local development and the integration tests; the app uses the compose network.
       - "127.0.0.1:3000:3000"

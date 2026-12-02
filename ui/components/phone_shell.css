@@ -199,6 +199,43 @@
   font-weight: 700;
 }
 
+/* ---------- Sheets (st.dialog, e.g. All filters) ---------- */
+
+/* A sheet rises from the bottom of the phone screen and stops below the
+   status bar. The title and close button stay put; the body scrolls. */
+[data-testid="stDialog"] {
+  padding: 0;
+}
+
+[data-testid="stDialog"] > div {
+  width: var(--phone-w);
+  max-width: var(--phone-w);
+  max-height: calc(var(--screen-h) - var(--status-h));
+  margin: auto auto var(--screen-y);
+  border-radius: 16px 16px var(--phone-radius) var(--phone-radius);
+}
+
+[data-testid="stDialog"] [role="dialog"] {
+  min-height: 0;
+}
+
+[data-testid="stDialog"] [role="dialog"] > div {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding-bottom: 32px;
+}
+
+[data-testid="stDialog"] [role="dialog"] > div::-webkit-scrollbar {
+  display: none;
+}
+
+/* Only the sheet scrolls. Streamlit's no-wrap rows scroll on their own when
+   their content is a few pixels too tall, and then catch the wheel. */
+[data-testid="stDialog"] [data-testid="stHorizontalBlock"] {
+  overflow: visible;
+}
+
 /* ---------- Real phones: drop the frame ---------- */
 
 @media (max-width: 480px) {
@@ -234,5 +271,17 @@
     height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
     border-radius: 0;
+  }
+
+  [data-testid="stDialog"] > div {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+    margin: auto 0 0;
+    border-radius: 16px 16px 0 0;
+  }
+
+  [data-testid="stDialog"] [role="dialog"] > div {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
   }
 }

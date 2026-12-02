@@ -120,7 +120,10 @@ def render() -> None:
         width="stretch",
         on_click=_ai_fill,
     )
-    st.caption("Fills every slot with the strongest legal team for these rules. You can change anything afterwards.")
+    st.caption(
+        "Fills every slot with the strongest legal team for these rules, battle-tested against a practice "
+        "pool. Takes up to half a minute; you can change anything afterwards."
+    )
     with st.expander(f"{rules.name} rules", icon=":material/gavel:"):
         st.markdown(w.bullets(w.rule_lines(rules)))
 

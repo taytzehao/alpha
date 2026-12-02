@@ -5,6 +5,7 @@ recommender are still stubs, so the page shows sample leagues and answers those
 actions with a "Not built yet" toast.
 """
 
+import socket
 from pathlib import Path
 
 import pytest
@@ -162,6 +163,26 @@ def test_a_legal_team_reaches_storage_which_is_not_built_yet():
     assert toasts(at) == ["Not built yet: saving teams."]
 
 
+def test_the_ai_button_fills_every_slot_with_a_legal_team(monkeypatch):
+    from core.pokeleague.recommender import recommend_team
+
+    with socket.socket() as sock:  # no engine: the solver's team stands
+        sock.bind(("127.0.0.1", 0))
+        monkeypatch.setenv("ENGINE_URL", f"http://127.0.0.1:{sock.getsockname()[1]}")
+    monkeypatch.setenv("POKELEAGUE_AI_BUDGET", "5")
+    recommend_team.cache_clear()
+    at = click(open_page(), "build_team")
+
+    at.button(key="builder_ai").click()
+    at = at.run(timeout=60)
+
+    assert not at.exception
+    assert all(at.selectbox(key=f"slot_{i}_pokemon").value for i in range(6))
+    assert at.text_input(key="builder_name").value == "AI team"
+    assert "Legal under Season 1" in text(at)
+    assert not at.button(key="builder_save").disabled
+
+
 def test_builder_back_returns_to_the_league():
     at = click(click(open_page(), "build_team"), "builder_back")
 
@@ -259,7 +280,6 @@ def test_an_illegal_team_says_why_it_cannot_be_exported():
 # --- Stubbed actions --------------------------------------------------------------------
 
 STUBBED_ACTIONS = {
-    "the team recommender": ["build_team", "builder_ai"],
     "deleting teams": ["delete:S1:Speedsters", "confirm_delete:S1:Speedsters"],
 }
 

@@ -4,9 +4,9 @@ import socket
 import pytest
 
 from core.pokeleague.engine import BattleSummary
-from core.pokeleague.pool import PracticePool
+from core.pokeleague.pool import PracticePool, load_pool
 from core.pokeleague.recommend import estimate, main, resolve_rules, write_atomic
-from core.pokeleague.rules import RulesError, load_rules
+from core.pokeleague.rules import RulesError, load_rules, parse_rules
 from core.pokeleague.team import Team, TeamMember, validate_team
 
 S1 = load_rules("season1")
@@ -53,6 +53,21 @@ def test_the_estimate_plays_every_held_out_team_under_both_ais():
         low, rate, high = result[ai]["low"], result[ai]["win_rate"], result[ai]["high"]
         assert low <= rate <= high
     assert result["both"]["battles"] == 2 * 10 * 4
+
+
+def test_the_estimate_meets_opponents_of_the_season_s_team_size():
+    trio = parse_rules({"season": "T", "name": "Trio", "team_size": 3})
+    sizes = set()
+
+    class SizeRecorder(EvenSeedsWin):
+        def battles(self, p1, opponents, seeds, ai="random", timeout=None):
+            sizes.update(len(o) for o in opponents)
+            return super().battles(p1, opponents, seeds, ai, timeout)
+
+    team = Team("AI", (TeamMember("gengar", "cursed-body", ("shadow-ball",)),))
+    estimate(team, trio, load_pool(), SizeRecorder(), seeds=1)
+
+    assert sizes == {3}
 
 
 def test_the_builder_writes_a_legal_team_file_even_without_an_engine(tmp_path, monkeypatch, capsys):

@@ -83,6 +83,22 @@ def test_the_lead_is_the_strongest_all_rounder():
     assert result.team.members[0].pokemon == result.report.lead
 
 
+def test_opponents_field_as_many_pokemon_as_the_season_allows():
+    trio = parse_rules({"season": "T", "name": "Trio", "team_size": 3})
+
+    class SizeRecorder(FakeEngine):
+        sizes = set()
+
+        def battles(self, p1, opponents, seeds, ai="random", timeout=None):
+            self.sizes |= {len(o) for o in opponents}
+            return super().battles(p1, opponents, seeds, ai, timeout)
+
+    engine = SizeRecorder()
+    recommend(trio, budget_s=5, engine=engine, pool=load_pool())
+
+    assert engine.sizes == {3}
+
+
 def test_rules_no_team_can_meet_are_explained():
     impossible = parse_rules({"season": "X", "name": "Nothing over 0", "tier_caps": [{"bst_over": 0, "max": 0}]})
 

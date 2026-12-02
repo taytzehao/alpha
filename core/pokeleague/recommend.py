@@ -68,7 +68,8 @@ def _interval(per_opponent: list[float]) -> tuple[float, float, float]:
 
 def estimate(team: Team, rules: LeagueRules, pool: PracticePool, engine, seeds: int = 10) -> dict[str, dict]:
     """Win rate against the held-out teams, per AI and overall, with a 95% interval over opponents."""
-    sets, foes = to_showdown_team(team, rules), [to_showdown_team(t, rules) for t in pool.test]
+    sets = to_showdown_team(team, rules)
+    foes = [to_showdown_team(t, rules) for t in pool.sized(rules.team_size).test]
     by_opponent: dict[str, list[list[bool]]] = {}
     for ai in AIS:
         results = engine.battles(sets, foes, list(range(1, seeds + 1)), ai=ai, timeout=600)

@@ -109,7 +109,7 @@ def recommend(
 
     deadline = Deadline(budget_s)
     report = RecommendationReport()
-    pool = pool or load_pool()
+    pool = (pool or load_pool()).sized(rules.team_size)
     engine = engine or BattleEngine.from_env()
 
     def improve(team: Team, source: str) -> Team:

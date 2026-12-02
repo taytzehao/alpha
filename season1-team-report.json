@@ -1,0 +1,146 @@
+{
+  "rules": {
+    "season": "S1",
+    "name": "Season 1",
+    "team_size": 6,
+    "max_moves": 4,
+    "level": 50,
+    "iv": 31,
+    "ev": 0,
+    "banned_categories": [
+      "legendary",
+      "mythical",
+      "paradox",
+      "ultra-beast"
+    ],
+    "banned_pokemon": [],
+    "banned_moves": [],
+    "tier_caps": [
+      {
+        "bst_over": 550,
+        "max": 1
+      },
+      {
+        "bst_over": 500,
+        "max": 2
+      },
+      {
+        "bst_over": 450,
+        "max": 4
+      }
+    ]
+  },
+  "team": {
+    "season": "S1",
+    "team": [
+      {
+        "slot": 1,
+        "pokemon": "garchomp",
+        "ability": "rough-skin",
+        "moves": [
+          "earthquake",
+          "outrage",
+          "stone-edge",
+          "fire-fang"
+        ]
+      },
+      {
+        "slot": 2,
+        "pokemon": "ursaluna",
+        "ability": "guts",
+        "moves": [
+          "headlong-rush",
+          "double-edge",
+          "close-combat",
+          "ice-punch"
+        ]
+      },
+      {
+        "slot": 3,
+        "pokemon": "staraptor",
+        "ability": "intimidate",
+        "moves": [
+          "brave-bird",
+          "close-combat",
+          "outrage",
+          "blaze-kick"
+        ]
+      },
+      {
+        "slot": 4,
+        "pokemon": "escavalier",
+        "ability": "swarm",
+        "moves": [
+          "megahorn",
+          "close-combat",
+          "iron-head",
+          "drill-run"
+        ]
+      },
+      {
+        "slot": 5,
+        "pokemon": "azumarill",
+        "ability": "huge-power",
+        "moves": [
+          "play-rough",
+          "superpower",
+          "liquidation",
+          "ice-spinner"
+        ]
+      },
+      {
+        "slot": 6,
+        "pokemon": "clodsire",
+        "ability": "water-absorb",
+        "moves": [
+          "earthquake",
+          "gunk-shot",
+          "megahorn",
+          "stone-edge"
+        ]
+      }
+    ]
+  },
+  "source": "race",
+  "note": "",
+  "lead": "garchomp",
+  "candidates": 895,
+  "shortlisted": 16,
+  "battles": 298200,
+  "rounds": 4,
+  "rate": 247.93658232642662,
+  "win_rate": 0.617897897897898,
+  "margin": 0.08729866019031518,
+  "by_ai": {
+    "random": 0.6007207207207207,
+    "strongest": 0.6350750750750751
+  },
+  "phases": {
+    "sets": 0.8723273749928921,
+    "greedy": 1.3245489169930806,
+    "shortlist": 8.726944374997402,
+    "race": 758.9525719999947,
+    "lead": 1241.410564167003,
+    "done": 1241.4130451669917
+  },
+  "estimate": {
+    "random": {
+      "win_rate": 0.626,
+      "low": 0.567854307124259,
+      "high": 0.684145692875741,
+      "battles": 500
+    },
+    "strongest": {
+      "win_rate": 0.604,
+      "low": 0.496433343456255,
+      "high": 0.711566656543745,
+      "battles": 500
+    },
+    "both": {
+      "win_rate": 0.615,
+      "low": 0.5412238520929697,
+      "high": 0.6887761479070302,
+      "battles": 1000
+    }
+  }
+}

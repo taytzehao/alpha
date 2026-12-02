@@ -112,12 +112,15 @@ damage-taken table and the learnset. The words come from stat thresholds,
 not an LLM.
 
 **Rules are configuration.**
-[config/seasons/season1.toml](config/seasons/season1.toml) holds the bans,
-BST tier caps, level, IVs, EVs and team size.
+[config/seasons/season1.json](config/seasons/season1.json) holds the banned
+categories, Pokémon and moves, the BST tier caps, level, IVs, EVs, team size
+and moves per Pokémon, in the same JSON shape the new-league form produces.
 [config/pokedex.toml](config/pokedex.toml) holds the search-word thresholds,
 the similarity weights and the word ratings. Set `POKELEAGUE_SEASON=season2`
-to load `config/seasons/season2.toml`. The tier chips, help examples and
-legality text all follow the loaded season.
+to load `config/seasons/season2.json`. The tier chips, help examples and
+legality text all follow the loaded season. PokeAPI has no paradox or Ultra
+Beast flag, so those bans match their signature abilities (Protosynthesis or
+Quark Drive; Beast Boost), which picks out exactly 20 and 11 Pokémon.
 
 **How it is built.** `core/pokedex` is plain Python with unit tests: the
 parser, filters, similarity, search, descriptions and the search session.

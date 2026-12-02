@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from core.pokeleague.engine import BattleEngine, BattleResult, EngineError
+from core.pokeleague.engine import MAX_BATCH, BattleEngine, BattleResult, BattleSummary, EngineError
 
 GARCHOMP = {"species": "garchomp", "ability": "rough-skin", "moves": ["earthquake"], "level": 50}
 MAGIKARP = {"species": "magikarp", "ability": "swift-swim", "moves": ["splash"], "level": 50}
@@ -14,7 +14,7 @@ MAGIKARP = {"species": "magikarp", "ability": "swift-swim", "moves": ["splash"],
 
 @pytest.fixture
 def fake_engine():
-    """A stand-in engine that records each request and sends back ``reply``."""
+    """A stand-in engine that records each request and sends back ``reply`` (or ``reply(body)``)."""
     fake = SimpleNamespace(
         received=[],
         reply={"status": 200, "body": {"winner": "p1", "turns": 2, "seed": 3, "log": ["|win|p1"]}},
@@ -23,9 +23,11 @@ def fake_engine():
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             length = int(self.headers["Content-Length"])
-            fake.received.append((self.path, json.loads(self.rfile.read(length))))
-            body = json.dumps(fake.reply["body"]).encode()
-            self.send_response(fake.reply["status"])
+            request = json.loads(self.rfile.read(length))
+            fake.received.append((self.path, request))
+            reply = fake.reply(request) if callable(fake.reply) else fake.reply
+            body = json.dumps(reply["body"]).encode()
+            self.send_response(reply["status"])
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
@@ -58,6 +60,53 @@ def test_battle_returns_the_engine_result(fake_engine):
     result = BattleEngine(fake_engine.url).battle([GARCHOMP], [MAGIKARP], seed=3)
 
     assert result == BattleResult(winner="p1", turns=2, seed=3, log=["|win|p1"])
+
+
+def test_battle_can_ask_for_the_strongest_move_ai(fake_engine):
+    BattleEngine(fake_engine.url).battle([GARCHOMP], [MAGIKARP], seed=3, ai="strongest")
+
+    assert fake_engine.received[0][1]["ai"] == "strongest"
+
+
+def echo_batch(request):
+    """Reply to /battles with p1 winning every battle, keeping HP to half."""
+    return {"status": 200, "body": {"results": [
+        {"opponent": i, "seed": seed, "winner": "p1", "turns": 4, "hp": {"p1": 0.5, "p2": 0}}
+        for i in range(len(request["opponents"]))
+        for seed in request["seeds"]
+    ]}}
+
+
+def test_battles_sends_the_team_opponents_seeds_and_ai(fake_engine):
+    fake_engine.reply = echo_batch
+
+    results = BattleEngine(fake_engine.url).battles([GARCHOMP], [[MAGIKARP]], seeds=[1, 2], ai="strongest")
+
+    assert fake_engine.received == [
+        ("/battles", {"p1": [GARCHOMP], "opponents": [[MAGIKARP]], "seeds": [1, 2], "ai": "strongest"})
+    ]
+    assert results == [
+        BattleSummary(opponent=0, seed=1, winner="p1", turns=4, hp=0.5, foe_hp=0.0),
+        BattleSummary(opponent=0, seed=2, winner="p1", turns=4, hp=0.5, foe_hp=0.0),
+    ]
+    assert results[0].won and results[0].margin == 0.5
+
+
+def test_big_batches_are_split_into_requests_the_engine_accepts(fake_engine):
+    fake_engine.reply = echo_batch
+    opponents = [[MAGIKARP]] * 5
+    seeds = list(range(200))
+
+    results = BattleEngine(fake_engine.url).battles([GARCHOMP], opponents, seeds)
+
+    assert [len(body["opponents"]) * len(body["seeds"]) for _, body in fake_engine.received] == [400, 400, 200]
+    assert all(len(body["opponents"]) * len(body["seeds"]) <= MAX_BATCH for _, body in fake_engine.received)
+    assert [r.opponent for r in results[::200]] == [0, 1, 2, 3, 4]
+
+
+def test_no_opponents_means_no_battles(fake_engine):
+    assert BattleEngine(fake_engine.url).battles([GARCHOMP], [], seeds=[1]) == []
+    assert fake_engine.received == []
 
 
 def test_rejected_battle_raises_with_the_engine_message(fake_engine):

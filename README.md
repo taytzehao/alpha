@@ -52,7 +52,10 @@ the whole time budget and still be less faithful.
 - **Speed:** about 90 full 6v6 battles per second on one engine process, including
   the HTTP round trip (measured locally in Docker, one request at a time). Battles
   are CPU-bound, so `ENGINE_WORKERS` (2 in compose, one per vCPU) runs that many
-  processes on one port.
+  processes on one port. With 500-battle batches, two workers and two requests in
+  flight, a laptop runs about 350 battles per second with the random AI and 530
+  with the strongest-move AI, whose battles are shorter (12 turns against 19).
+  We plan the 2-vCPU review machine at about half that.
 
 Assumption: Pokémon data shown to users and used for legality comes from
 PokeAPI. Battle mechanics, meaning move effects and damage, come from

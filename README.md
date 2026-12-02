@@ -1,5 +1,7 @@
 # PokéLeague
 
+**Demo:** [docs/demo.mov](docs/demo.mov), a 3½-minute screen recording of the app on a phone-sized screen.
+
 ## Running
 
 ```bash

@@ -21,6 +21,14 @@ def fake_engine():
     )
 
     class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = b'{"status": "ok"}'
+            self.send_response(200 if self.path == "/health" else 404)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_POST(self):
             length = int(self.headers["Content-Length"])
             request = json.loads(self.rfile.read(length))
@@ -123,6 +131,18 @@ def test_unreachable_engine_raises():
 
     with pytest.raises(EngineError, match="unreachable"):
         BattleEngine(f"http://127.0.0.1:{closed_port}").battle([GARCHOMP], [MAGIKARP])
+
+
+def test_healthy_engine_says_so(fake_engine):
+    assert BattleEngine(fake_engine.url).healthy()
+
+
+def test_unreachable_engine_is_not_healthy():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        closed_port = sock.getsockname()[1]
+
+    assert not BattleEngine(f"http://127.0.0.1:{closed_port}").healthy()
 
 
 def test_from_env_uses_engine_url(monkeypatch):

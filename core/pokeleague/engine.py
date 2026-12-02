@@ -72,6 +72,14 @@ class BattleEngine:
     def from_env(cls) -> BattleEngine:
         return cls(os.environ.get("ENGINE_URL", DEFAULT_URL))
 
+    def healthy(self, timeout: float = 2.0) -> bool:
+        """True if the engine answers its health check."""
+        try:
+            with urllib.request.urlopen(self.base_url + "/health", timeout=timeout) as response:
+                return json.load(response).get("status") == "ok"
+        except (OSError, ValueError):
+            return False
+
     def battle(self, p1: Team, p2: Team, seed: int | None = None, ai: str | None = None) -> BattleResult:
         payload: dict[str, Any] = {"p1": [dict(s) for s in p1], "p2": [dict(s) for s in p2]}
         if seed is not None:

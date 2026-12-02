@@ -5,6 +5,9 @@
 # No deploy button or developer menu: this is an app for trainers, not a dev tool.
 toolbarMode = "minimal"
 
+[browser]
+gatherUsageStats = false
+
 [theme.light]
 primaryColor = "#E3350D"
 backgroundColor = "#FFFFFF"

@@ -71,6 +71,75 @@ docker compose up engine
 ENGINE_URL=http://localhost:3000 .venv/bin/pytest tests/test_engine_integration.py
 ```
 
+## Pokédex
+
+Built for fans browsing on a phone, who want "a Pokémon like this one, but…",
+and for trainers checking what is legal this season. Both use the same two
+screens.
+
+**Smart search bar.** Typed words become removable tags. The parser matches
+the longest phrase first, and leftover words search names. Suggestions and an
+"Enter adds …" preview show while you type. Enter commits the tags, and
+Backspace in an empty box removes the last one. Tap (i) to see examples of
+what you can search.
+
+| Type this | Tag |
+|---|---|
+| `fire`, `ghost` | Type. Picking two types finds Pokémon with both |
+| `fast`, `very fast`, `slow` | Speed ≥ 100, Speed ≥ 120, Speed ≤ 60 |
+| `bulky` | HP + Def + SpD ≥ 270 |
+| `special attacker`, `physical attacker` | That attack stat ≥ 110 and higher than the other one |
+| `legal` | Legal in this season |
+| `not weak to ground` | Takes at most neutral damage from Ground |
+| `like gengar` | Sorts by similarity to Gengar |
+| `spe>100`, `bst<=500` | Exact stat bounds |
+
+**Filter sheet.** The filter button opens every filter in one sheet. The sheet
+and the bar edit the same state. The sheet works on a draft and shows a live
+"Show N Pokémon" count. Invalid stat input gets an inline error. X discards
+the draft.
+
+**Similarity.** `like X` and "Similar Pokémon" use one score:
+0.65 × stat closeness + 0.35 × shared types. Stat closeness is the Euclidean
+distance over the six base stats, falling to 0 at a distance of 150. Shared
+types is the Jaccard overlap.
+
+**Pokémon page.** Casual information comes first: artwork, a plain-English
+summary, Speed/Power/Toughness word ratings, strong against / watch out for,
+and the three most similar Pokémon. Competitive details come below the
+divider: legality and BST caps, base and level-50 stats, abilities, the
+damage-taken table and the learnset. The words come from stat thresholds,
+not an LLM.
+
+**Rules are configuration.**
+[config/seasons/season1.toml](config/seasons/season1.toml) holds the bans,
+BST tier caps, level, IVs, EVs and team size.
+[config/pokedex.toml](config/pokedex.toml) holds the search-word thresholds,
+the similarity weights and the word ratings. Set `POKELEAGUE_SEASON=season2`
+to load `config/seasons/season2.toml`. The tier chips, help examples and
+legality text all follow the loaded season.
+
+**How it is built.** `core/pokedex` is plain Python with unit tests: the
+parser, filters, similarity, search, descriptions and the search session.
+`ui/` is Streamlit. No stock Streamlit widget mixes tags with free text, so
+the bar is a small Streamlit v2 component that renders in the page (no
+iframe). Python does all the parsing; the JavaScript only draws what Python
+sends and reports what the user did. The filter sheet is an `st.dialog`.
+
+Assumptions and cuts:
+
+- **Default forms only.** League teams use default forms, so megas and
+  regional forms are not listed.
+- **Names are title-cased slugs**, with a short list of exceptions
+  (Mr. Mime, Ho-Oh, Type: Null…). The snapshot has no localised names.
+- **Typing goes to the server.** Each keystroke is sent after a 150 ms pause,
+  so parsing lives in one tested place. This is fine for one user. Under load,
+  the vocabulary could move to the browser.
+- **Sprites and artwork** load from PokeAPI's sprite repository on GitHub, not
+  the API. Without internet the pictures are blank and everything else works.
+- **"Add to my team"** only keeps the team in the browser session for now.
+- Results show 30 at a time, with a "Show more" button.
+
 ## Data
 
 All Pokémon data comes from [PokeAPI](https://pokeapi.co). The app never calls

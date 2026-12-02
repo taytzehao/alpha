@@ -339,3 +339,161 @@ Assumptions and cuts:
   Pokémon has Protosynthesis or Quark Drive).
 - Not fetched: items, encounter locations, contest data and per-generation
   stat or type history. Season 1 doesn't need them.
+
+## Architecture and production plan
+
+The take-home runs as two containers on one machine. This section is how we
+would run PokéLeague for launch day: about 20,000 trainers in the first hour,
+many of them running battles at once, a two-person ops team and a tight
+budget. None of it is built yet, and the AI features are mocked in the UI.
+The reasoning, the numbers and their sources are in
+[docs/production.md](docs/production.md).
+
+How this reads the brief:
+
+- **The league runs the ladder.** Submissions, scoring and the season ladder
+  happen in the league's own engine. That is why the brief asks for an
+  exported `season1-team.json`. This app is the trainer's preparation tool:
+  find Pokémon, build teams, test them, export one. There are no accounts and
+  no multiplayer.
+- **Opponents are the trainer's own teams.** A trainer pits two of their
+  teams against each other.
+
+### The phone does the work
+
+Anything that needs no model API key and little CPU runs on the phone. The
+backend only does AI work and the team recommender, and it keeps no user data.
+
+| On the phone | On the backend |
+|---|---|
+| Pokédex search, filters and Pokémon pages | AI search: free text in, search tags out |
+| Team building, legality checks, custom leagues | AI autobattles: a model picks the trainer's moves |
+| Fast autobattles: Showdown runs on the phone | Lessons summaries written by a model |
+| All data: Pokédex snapshot, teams, leagues, results | Team recommender: up to 2 minutes on 2 vCPU |
+
+Fast battles run on the phone, so last season's failure (everyone simulating
+at once) cannot take the backend down.
+
+```mermaid
+flowchart LR
+  subgraph phone["Phone (Expo app)"]
+    db[("SQLite: Pokédex, teams,<br/>leagues, results")]
+    sim["Showdown: fast battles"]
+  end
+  cdn["CDN: Pokédex snapshot, manifest,<br/>Season 1 recommendation"]
+  api["API servers<br/>(Cloud Run)"]
+  redis[("Redis:<br/>job events, quotas")]
+  temporal["Temporal Cloud"]
+  aiw["AI battle workers<br/>(Showdown inside)"]
+  rec["Recommender workers"]
+  llm["DeepSeek Flash<br/>(fallback GLM-5.3-Flash)"]
+  push["Expo push"]
+
+  phone -->|data updates| cdn
+  phone -->|AI search, jobs, live events| api
+  api --> redis
+  api -->|start jobs| temporal
+  api -->|AI search| llm
+  temporal --> aiw
+  temporal --> rec
+  aiw --> llm
+  aiw -->|turn events| redis
+  aiw -->|job done| push
+  push --> phone
+```
+
+What changes from the take-home:
+
+| Take-home | Launch |
+|---|---|
+| Streamlit keeps a server session per user and sends each keystroke to the server | An Expo (React Native) app. Search, filters and legality run on the phone |
+| Python is the only implementation | Python stays the backend's source of truth. Filters, the search parser and legality are ported to TypeScript, and both pass the same JSON test cases |
+| The battle engine is an HTTP service | Showdown runs on the phone for fast mode and inside the workers for AI mode, at the same pinned version |
+| AI features are mocked | AI search, AI autobattles and lessons summaries run on the backend |
+
+### Two battle modes
+
+| | Fast mode | AI mode |
+|---|---|---|
+| For | Everyone, the default | Advanced users, opt-in |
+| Moves picked by | A rule-based player | A model, for the trainer's side. The opponent uses the rule-based player |
+| Fights | 200 (50 in Low Power Mode) | 3 |
+| Runs | On the phone: free, offline, about 10 seconds | On the backend, as a Temporal workflow |
+| Limit | None | 3 runs per install per day |
+| You get | A win rate, plus an AI explanation on tap | Each turn's reasoning as it happens, then a lessons summary |
+
+The app tells trainers that fast battles run on their phone and use some
+battery.
+
+### Launch-day plan
+
+- **The limit is the model provider, not our servers.** 4,000 AI autobattles
+  in the first hour is about 100 model calls a second. DeepSeek Flash, the
+  main model, publishes a limit of 2,500 requests at once. GLM-5.3-Flash is
+  the fallback.
+- **Before launch:** the Season 1 recommendation is computed and put on the
+  CDN, common AI searches are cached, provider limits are raised and checked
+  with a small paid run, and a load test hits staging at 4× expected traffic
+  with a fake model.
+- **Under load, features step down on their own**, in this order: AI
+  autobattles queue and show an ETA, AI mode drops to 1 fight, AI mode pauses
+  and offers fast mode, AI search falls back to the built-in parser, and
+  custom-rule recommendations queue. Each step is a remote-config switch, so
+  no app release is needed.
+- **No accounts.** Each install proves it is a real app with App Attest or
+  Play Integrity and gets daily quotas. A global daily spend cap turns AI
+  features off when it is reached.
+- **Live updates.** A job streams its progress over server-sent events, sends
+  a push notification when it is done, and can be fetched with
+  `GET /jobs/{id}` when the app reopens.
+
+### How data stays fresh
+
+- The Pokédex snapshot ships inside the app, so the first launch works
+  offline.
+- A manifest on the CDN names the current data version and its hash. The app
+  downloads a new snapshot (1.9 MB gzipped) when the version changes, and
+  keeps the old one if the new one fails its checks.
+- A scheduled job (monthly, or when a new game ships) runs
+  `data.fetch_pokeapi` against its cache, checks the result and publishes it.
+  Phones never call PokeAPI.
+- The recommender workers get the same snapshot in their container image.
+  Each request names its data version, and the backend accepts the last two.
+
+### What fails first and how we'd know
+
+| # | What fails | How we'd know | What happens on its own | What a person does |
+|---|---|---|---|---|
+| 1 | The model provider throttles or slows down | AI queue wait over 5 minutes for the slowest 5% of jobs, or over 10% of model calls failing for 5 minutes | The step-down order above, and a switch to GLM | Ask the provider for a higher limit |
+| 2 | The daily spend cap is reached | Spend per hour, counted from our own token logs. Alerts at 50%, 80% and 100% | AI features use their fallbacks at 100% | Decide whether to raise the cap |
+| 3 | The recommender queue backs up (custom rules only) | Queue wait over 10 minutes | Trainers see an ETA. Season 1 comes from the CDN | Add recommender workers by hand |
+| 4 | A bad Pokémon data release | Crash-free sessions drop in Sentry after a manifest change | Phones keep the old snapshot if the new one fails its checksum | Point the manifest back to the old version |
+| 5 | A bad app update | Crash-free sessions below 99.5% | — | Roll back with EAS Update |
+| 6 | Push notifications stop (expired Apple key or Android credentials) | Errors on push delivery receipts | Results still load when the app opens | Renew the credentials |
+| 7 | Redis or Temporal Cloud goes down | Health checks and the vendor status page | AI features stop taking new jobs, so nothing is spent untracked. AI search falls back to the parser | Wait for the vendor |
+
+### Rough monthly cost
+
+For 4,000 trainers a day after launch, with 20% of them using AI mode about
+twice a day. Prices were checked on 3 December 2026.
+
+| Item | Per month |
+|---|---|
+| Model calls (DeepSeek Flash): AI autobattles, explanations, AI search | $1,560–2,580 |
+| Cloud Run: API, AI battle workers, recommender workers | ~$345 |
+| Expo: builds and live updates | $199 |
+| Temporal Cloud | ~$60 |
+| Memorystore (Redis) | ~$47 |
+| Sentry, app stores, storage, CDN, logging | ~$57 |
+| **Total** | **about $2,300–3,300** |
+
+Model calls are 70–80% of the bill, so the AI quota is the control: 1 AI run
+a day instead of 3 saves about $700–1,100 a month. Launch day adds about
+$200 of model calls. Salaries are not included.
+
+### Questions for Mina
+
+- Should the app run the season ladder itself, or does the league's engine
+  keep doing it?
+- What is the monthly budget ceiling? The AI quota keeps cost under it.
+- Should AI mode have a paid tier?

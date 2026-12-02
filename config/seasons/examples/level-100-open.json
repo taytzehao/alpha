@@ -1,0 +1,9 @@
+{
+  "season": "X1",
+  "name": "Level 100 open",
+  "level": 100,
+  "iv": 31,
+  "ev": 252,
+  "banned_categories": ["mythical"],
+  "tier_caps": [{"bst_over": 600, "max": 1}]
+}

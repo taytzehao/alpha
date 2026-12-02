@@ -111,3 +111,14 @@ def test_season_1_teams_from_the_real_data_are_legal():
     for picks in teams:
         team = Team("AI", tuple(problem.candidates[i] for i in picks))
         assert validate_team(team, rules) == []
+
+
+def test_with_the_greedy_team_as_a_hint_even_a_tiny_time_limit_gives_a_team():
+    rules = load_rules("season1")
+    problem = build_problem(rules, load_pool().threats())
+    greedy = greedy_team(problem)
+
+    teams = shortlist(problem, k=4, time_limit=0.05, hint=greedy)
+
+    assert teams
+    assert team_score(problem, teams[0]) >= team_score(problem, greedy) - 1e-6

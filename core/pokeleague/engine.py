@@ -11,6 +11,7 @@ nature; the engine only simulates.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import urllib.error
@@ -72,6 +73,14 @@ class BattleEngine:
     def from_env(cls) -> BattleEngine:
         return cls(os.environ.get("ENGINE_URL", DEFAULT_URL))
 
+    def healthy(self, timeout: float = 2.0) -> bool:
+        """True if the engine answers its health check."""
+        try:
+            with urllib.request.urlopen(self.base_url + "/health", timeout=timeout) as response:
+                return json.load(response).get("status") == "ok"
+        except (OSError, ValueError):
+            return False
+
     def battle(self, p1: Team, p2: Team, seed: int | None = None, ai: str | None = None) -> BattleResult:
         payload: dict[str, Any] = {"p1": [dict(s) for s in p1], "p2": [dict(s) for s in p2]}
         if seed is not None:
@@ -129,6 +138,9 @@ class BattleEngine:
         except (urllib.error.URLError, TimeoutError) as error:
             reason = getattr(error, "reason", error)
             raise EngineError(f"battle engine unreachable at {self.base_url}: {reason}") from error
+        except (http.client.HTTPException, ConnectionError) as error:
+            # A worker that dies mid-battle drops the connection; the cluster starts another.
+            raise EngineError(f"battle engine closed the connection: {error}") from error
 
 
 def _error_message(error: urllib.error.HTTPError) -> str:

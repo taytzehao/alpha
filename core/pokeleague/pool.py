@@ -20,7 +20,7 @@ import argparse
 import json
 import random
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from core.pokeleague.team import Team, TeamMember
@@ -44,6 +44,14 @@ class PracticePool:
         counts = Counter(m for team in self.train for m in team.members)
         total = sum(counts.values())
         return [(member, n / total) for member, n in counts.items()]
+
+    def sized(self, team_size: int) -> PracticePool:
+        """The pool for a season of smaller teams: each team keeps its first ``team_size`` members."""
+
+        def cut(teams: tuple[Team, ...]) -> tuple[Team, ...]:
+            return tuple(replace(t, members=t.members[:team_size]) for t in teams)
+
+        return PracticePool(cut(self.train), cut(self.test))
 
 
 def generate_pool(n_teams: int = 200, seed: int = 1, holdout: float = 0.25) -> PracticePool:

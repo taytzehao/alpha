@@ -60,3 +60,13 @@ def test_the_committed_pool_has_200_teams_and_varied_members():
     assert (len(pool.train), len(pool.test)) == (150, 50)
     counts = Counter(m.pokemon for t in pool.train for m in t.members)
     assert len(counts) > 150
+
+
+def test_a_smaller_format_cuts_every_practice_team_to_its_first_members():
+    pool = load_pool()
+
+    trio = pool.sized(3)
+
+    assert all(len(team.members) == 3 for team in trio.train + trio.test)
+    assert trio.train[0].members == pool.train[0].members[:3]
+    assert pool.sized(6) == pool

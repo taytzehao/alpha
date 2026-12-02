@@ -1,0 +1,8 @@
+{
+  "season": "X3",
+  "name": "Little trio",
+  "team_size": 3,
+  "max_moves": 2,
+  "banned_categories": ["legendary", "mythical", "paradox", "ultra-beast"],
+  "tier_caps": [{"bst_over": 450, "max": 1}]
+}

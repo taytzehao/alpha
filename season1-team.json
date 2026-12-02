@@ -1,0 +1,71 @@
+{
+  "season": "S1",
+  "team": [
+    {
+      "slot": 1,
+      "pokemon": "garchomp",
+      "ability": "rough-skin",
+      "moves": [
+        "earthquake",
+        "outrage",
+        "stone-edge",
+        "fire-fang"
+      ]
+    },
+    {
+      "slot": 2,
+      "pokemon": "ursaluna",
+      "ability": "guts",
+      "moves": [
+        "headlong-rush",
+        "double-edge",
+        "close-combat",
+        "ice-punch"
+      ]
+    },
+    {
+      "slot": 3,
+      "pokemon": "staraptor",
+      "ability": "intimidate",
+      "moves": [
+        "brave-bird",
+        "close-combat",
+        "outrage",
+        "blaze-kick"
+      ]
+    },
+    {
+      "slot": 4,
+      "pokemon": "escavalier",
+      "ability": "swarm",
+      "moves": [
+        "megahorn",
+        "close-combat",
+        "iron-head",
+        "drill-run"
+      ]
+    },
+    {
+      "slot": 5,
+      "pokemon": "azumarill",
+      "ability": "huge-power",
+      "moves": [
+        "play-rough",
+        "superpower",
+        "liquidation",
+        "ice-spinner"
+      ]
+    },
+    {
+      "slot": 6,
+      "pokemon": "clodsire",
+      "ability": "water-absorb",
+      "moves": [
+        "earthquake",
+        "gunk-shot",
+        "megahorn",
+        "stone-edge"
+      ]
+    }
+  ]
+}

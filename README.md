@@ -56,6 +56,12 @@ the whole time budget and still be less faithful.
   flight, a laptop runs about 350 battles per second with the random AI and 530
   with the strongest-move AI, whose battles are shorter (12 turns against 19).
   We plan the 2-vCPU review machine at about half that.
+- **Memory:** a worker idles at about 160 MB, but left alone it lets garbage
+  grow to about 550 MB before collecting. In a 1 GB rehearsal that got a
+  worker killed mid-race. The image caps each worker's heap at 256 MB
+  (`NODE_OPTIONS`), and the engine then peaked at about 720 MB under level-100
+  battles. If a worker still dies, the cluster starts another and the
+  recommender resends the request once.
 
 Assumption: Pokémon data shown to users and used for legality comes from
 PokeAPI. Battle mechanics, meaning move effects and damage, come from

@@ -1,6 +1,9 @@
 FROM node:24-slim
 
 ENV NODE_ENV=production
+# Each worker idles at ~160 MB and lets garbage pile up to ~550 MB before collecting,
+# so two workers outgrow a 1 GB share. A heap cap makes them collect sooner.
+ENV NODE_OPTIONS=--max-old-space-size=256
 
 WORKDIR /engine
 

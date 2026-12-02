@@ -1,0 +1,8 @@
+{
+  "season": "X2",
+  "name": "Tight caps, no favourites",
+  "banned_categories": ["legendary", "mythical", "paradox", "ultra-beast"],
+  "banned_pokemon": ["garchomp", "dragonite", "salamence", "azumarill", "gyarados"],
+  "banned_moves": ["earthquake", "outrage", "close-combat", "u-turn", "knock-off"],
+  "tier_caps": [{"bst_over": 500, "max": 1}, {"bst_over": 450, "max": 3}]
+}

@@ -1,7 +1,8 @@
 """Click-through of the PokéLeague page, driven by Streamlit's AppTest.
 
-The page is UI only for now: every core seam it calls is a stub, so the page
-shows sample data and answers stubbed actions with a "Not built yet" toast.
+Rules, the catalog and team legality are real. League storage, battles and the
+recommender are still stubs, so the page shows sample leagues and answers those
+actions with a "Not built yet" toast.
 """
 
 from pathlib import Path
@@ -148,6 +149,19 @@ def test_edit_loads_the_team_into_the_builder():
     assert at.multiselect(key="slot_0_moves").value == ["knock-off", "ice-punch", "low-kick", "ice-shard"]
 
 
+def test_an_empty_team_cannot_be_saved():
+    at = click(open_page(), "build_team")
+
+    assert at.button(key="builder_save").disabled
+    assert "Add 6 more Pokémon: a team has 6." in text(at)
+
+
+def test_a_legal_team_reaches_storage_which_is_not_built_yet():
+    at = click(click(open_page(), "edit:S1:Heavy hitters"), "builder_save")
+
+    assert toasts(at) == ["Not built yet: saving teams."]
+
+
 def test_builder_back_returns_to_the_league():
     at = click(click(open_page(), "build_team"), "builder_back")
 
@@ -219,12 +233,33 @@ def test_report_back_returns_to_the_battles_list():
     assert at.button(key="open_battle:0")
 
 
+# --- Export -------------------------------------------------------------------------------
+
+
+def test_exporting_a_legal_team_shows_its_submission_file():
+    at = click(open_page(), "export:S1:Heavy hitters")
+
+    exported = [c.value for c in at.code if '"team": [' in c.value]
+    assert toasts(at) == []
+    assert len(exported) == 1
+    assert '"season": "S1"' in exported[0]
+    assert '"pokemon": "garchomp"' in exported[0]
+
+
+def test_an_illegal_team_says_why_it_cannot_be_exported():
+    at = click(open_page(), "export:S1:Speedsters")
+
+    assert toasts(at) == [
+        "Can't export Speedsters yet: At most 2 Pokémon over BST 500: this team has 5 "
+        "(Weavile, Greninja, Jolteon, Infernape, Excadrill). At most 4 Pokémon over BST 450: "
+        "this team has 5 (Weavile, Greninja, Jolteon, Infernape, Excadrill)."
+    ]
+
+
 # --- Stubbed actions --------------------------------------------------------------------
 
 STUBBED_ACTIONS = {
     "the team recommender": ["build_team", "builder_ai"],
-    "saving teams": ["build_team", "builder_save"],
-    "exporting teams": ["export:S1:Speedsters"],
     "deleting teams": ["delete:S1:Speedsters", "confirm_delete:S1:Speedsters"],
 }
 

@@ -9,7 +9,7 @@ import streamlit as st
 
 from core.pokeleague.battle import simulate_battle
 from core.pokeleague.league import DEFAULT_SEASON, League, delete_team, record_battle
-from core.pokeleague.team import Team, export_filename, export_team, validate_team
+from core.pokeleague.team import Team, TeamError, export_filename, export_team, validate_team
 from ui.components import battle_view, league_data
 from ui.components import league_state as state
 from ui.components import league_widgets as w
@@ -198,7 +198,11 @@ def _toggle_pick(key: str, name: str) -> None:
 
 def _export(league: League, team: Team) -> None:
     with state.stub_guard("exporting teams"):
-        payload = export_team(team, league.rules)
+        try:
+            payload = export_team(team, league.rules)
+        except TeamError as error:
+            state.notify(f"Can't export {team.name} yet: " + " ".join(error.errors), icon=":material/error:")
+            return
         st.session_state.pl_export = {
             "team": team.name,
             "filename": export_filename(league.rules),

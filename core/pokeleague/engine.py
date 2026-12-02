@@ -11,6 +11,7 @@ nature; the engine only simulates.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import urllib.error
@@ -137,6 +138,9 @@ class BattleEngine:
         except (urllib.error.URLError, TimeoutError) as error:
             reason = getattr(error, "reason", error)
             raise EngineError(f"battle engine unreachable at {self.base_url}: {reason}") from error
+        except (http.client.HTTPException, ConnectionError) as error:
+            # A worker that dies mid-battle drops the connection; the cluster starts another.
+            raise EngineError(f"battle engine closed the connection: {error}") from error
 
 
 def _error_message(error: urllib.error.HTTPError) -> str:

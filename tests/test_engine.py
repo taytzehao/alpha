@@ -133,6 +133,25 @@ def test_unreachable_engine_raises():
         BattleEngine(f"http://127.0.0.1:{closed_port}").battle([GARCHOMP], [MAGIKARP])
 
 
+def test_a_dropped_connection_raises_an_engine_error():
+    """An engine worker that dies mid-request closes the connection without a reply."""
+    server = socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen()
+
+    def accept_and_hang_up():
+        conn, _ = server.accept()
+        conn.recv(65536)
+        conn.close()
+
+    threading.Thread(target=accept_and_hang_up, daemon=True).start()
+    try:
+        with pytest.raises(EngineError, match="closed the connection"):
+            BattleEngine(f"http://127.0.0.1:{server.getsockname()[1]}").battles([GARCHOMP], [[MAGIKARP]], [1])
+    finally:
+        server.close()
+
+
 def test_healthy_engine_says_so(fake_engine):
     assert BattleEngine(fake_engine.url).healthy()
 

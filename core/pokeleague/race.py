@@ -32,6 +32,8 @@ MIN_BATTLES = 8
 """A round smaller than this per team and AI says nothing; stop instead."""
 MAX_BATTLES = 5_000
 """Most battles per team and AI in one round; more barely changes the ranking."""
+RETRIES = 1
+"""A failed request is sent once more: the engine restarts a worker that dies."""
 
 
 @dataclass
@@ -109,12 +111,14 @@ def race(
 
         def play(job: tuple[int, str]):
             index, ai = job
-            if deadline.remaining() <= until:
-                return index, ai, None
-            try:
-                return index, ai, engine.battles(sets[index], round_foes, seeds, ai=ai, timeout=deadline.remaining() + 5)
-            except EngineError:
-                return index, ai, None
+            for _ in range(1 + RETRIES):
+                if deadline.remaining() <= until:
+                    break
+                try:
+                    return index, ai, engine.battles(sets[index], round_foes, seeds, ai=ai, timeout=deadline.remaining() + 5)
+                except EngineError:
+                    continue
+            return index, ai, None
 
         started = deadline.elapsed()
         jobs = [(i, ai) for i in survivors for ai in ais]

@@ -79,6 +79,24 @@ def test_hp_margin_breaks_ties_in_win_rate():
     assert rank([wiped_out, close_loser, clear_winner, narrow]) == [narrow, clear_winner, close_loser, wiped_out]
 
 
+def test_a_request_that_fails_once_is_retried():
+    from core.pokeleague.engine import EngineError
+
+    class FlakyEngine(FakeEngine):
+        failed = False
+
+        def battles(self, *args, **kwargs):
+            if not self.failed:
+                self.failed = True
+                raise EngineError("worker restarted")
+            return super().battles(*args, **kwargs)
+
+    result = race([team(s) for s in (3, 7)], OPPONENTS, FlakyEngine(), RULES, Deadline(60), rate=200)
+
+    assert result.standings[0].team.name == "T7"
+    assert all(set(s.by_ai) == {"random", "strongest"} for s in result.standings)
+
+
 def test_the_race_stops_at_its_deadline():
     class Clock:
         now = 0.0

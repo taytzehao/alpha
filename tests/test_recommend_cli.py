@@ -32,6 +32,14 @@ def test_files_are_replaced_whole(tmp_path):
     assert [p.name for p in tmp_path.iterdir()] == ["team.json"]
 
 
+def test_written_files_are_readable_by_everyone_like_any_other_file(tmp_path):
+    path = tmp_path / "team.json"
+
+    write_atomic(path, {"season": "S1"})
+
+    assert path.stat().st_mode & 0o777 == 0o644
+
+
 class EvenSeedsWin:
     def battles(self, p1, opponents, seeds, ai="random", timeout=None):
         return [

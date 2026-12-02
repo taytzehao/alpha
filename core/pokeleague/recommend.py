@@ -55,6 +55,7 @@ def write_atomic(path: Path, data: Any) -> None:
     with tempfile.NamedTemporaryFile("w", dir=path.parent, prefix=f".{path.name}.", delete=False) as tmp:
         json.dump(data, tmp, indent=2)
         tmp.write("\n")
+    os.chmod(tmp.name, 0o644)  # temporary files start private to their owner
     os.replace(tmp.name, path)
 
 

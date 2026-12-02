@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+import numpy as np
+
 from core.pokedex.pokemon import Pokemon
 from core.pokedex.typechart import TypeChart
 from core.pokeleague.rules import LeagueRules
@@ -116,23 +118,27 @@ def build_set(
     ability = choose_ability(pokemon)
     moves = usable_moves(learnset, chart, frozenset(rules.banned_moves) if rules else frozenset())
 
-    # damage[i][j]: move i's strength against threat j.
-    damage = [
-        [move_strength(pokemon, ability, m) * chart.multiplier(m.type, types) for types, _ in threats]
-        for m in moves
-    ]
-    weights = [w for _, w in threats]
-    best = [0.0] * len(threats)
+    # Threats that share types share a column.
+    weights_by_types: dict[tuple[str, ...], float] = {}
+    for types, weight in threats:
+        weights_by_types[tuple(types)] = weights_by_types.get(tuple(types), 0.0) + weight
+    columns = list(weights_by_types)
+    weights = np.array([weights_by_types[c] for c in columns])
+    effect = {t: np.array([chart.multiplier(t, c) for c in columns]) for t in {m.type for m in moves}}
+    # damage[i, j]: move i's strength against threat column j.
+    damage = np.zeros((len(moves), len(columns)))
+    for i, m in enumerate(moves):
+        damage[i] = move_strength(pokemon, ability, m) * effect[m.type]
+
+    best = np.zeros(len(columns))
     chosen: list[int] = []
-    while len(chosen) < max_moves:
-        gains = [
-            sum(w * max(0.0, d - b) for w, d, b in zip(weights, row, best)) if i not in chosen else 0.0
-            for i, row in enumerate(damage)
-        ]
-        pick = max(range(len(gains)), key=gains.__getitem__, default=None)
-        if pick is None or gains[pick] <= 0:
+    while len(chosen) < max_moves and len(moves):
+        gains = np.maximum(damage - best, 0) @ weights
+        gains[chosen] = 0
+        pick = int(gains.argmax())
+        if gains[pick] <= 0:
             break
         chosen.append(pick)
-        best = [max(b, d) for b, d in zip(best, damage[pick])]
+        best = np.maximum(best, damage[pick])
 
     return TeamMember(pokemon.name, ability, tuple(moves[i].name for i in chosen))

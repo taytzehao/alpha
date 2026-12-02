@@ -58,3 +58,7 @@ def test_coverage_follows_the_threats():
 
     assert gengar.moves
     assert not {"shadow-ball", "hex", "shadow-punch"} & set(gengar.moves)
+
+
+def test_a_pokemon_with_no_damaging_moves_gets_none():
+    assert set_for("wobbuffet").moves == ()

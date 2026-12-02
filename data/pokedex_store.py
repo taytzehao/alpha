@@ -26,6 +26,9 @@ class LearnedMove:
     pp: int | None
     methods: tuple[str, ...]  # level-up, machine, tutor, egg, ...
     level: int | None  # lowest level-up level, if learned by level-up
+    priority: int = 0
+    min_hits: int | None = None  # multi-hit moves only
+    max_hits: int | None = None
 
 
 def _connect(db_path: str | Path) -> sqlite3.Connection:
@@ -109,6 +112,7 @@ def load_type_chart(db_path: str | Path = DEFAULT_DB) -> TypeChart:
 
 _LEARNSET_SQL = (
     "SELECT s.name AS species, m.name, t.name AS type, m.damage_class, m.power, m.accuracy, m.pp, "
+    "m.priority, m.min_hits, m.max_hits, "
     "group_concat(DISTINCT pm.learn_method) AS methods, "
     "min(CASE WHEN pm.learn_method = 'level-up' THEN pm.level END) AS level "
     "FROM pokemon p "
@@ -131,6 +135,9 @@ def _learned_move(r: sqlite3.Row) -> LearnedMove:
         pp=r["pp"],
         methods=tuple(sorted(r["methods"].split(","))),
         level=r["level"],
+        priority=r["priority"],
+        min_hits=r["min_hits"],
+        max_hits=r["max_hits"],
     )
 
 
@@ -148,6 +155,16 @@ def load_learnsets(db_path: str | Path = DEFAULT_DB) -> dict[str, list[LearnedMo
         for r in conn.execute(_LEARNSET_SQL.format(where="")):
             learnsets.setdefault(r["species"], []).append(_learned_move(r))
     return learnsets
+
+
+def load_final_evolutions(db_path: str | Path = DEFAULT_DB) -> frozenset[str]:
+    """Species that evolve into nothing: fully evolved, or never evolving."""
+    with closing(_connect(db_path)) as conn:
+        rows = conn.execute(
+            "SELECT name FROM species s WHERE NOT EXISTS "
+            "(SELECT 1 FROM species e WHERE e.evolves_from_species_id = s.id)"
+        )
+        return frozenset(r[0] for r in rows)
 
 
 def load_pokedex(db_path: str | Path = DEFAULT_DB) -> Pokedex:

@@ -1,6 +1,6 @@
 """Reads the committed PokeAPI snapshot, so these double as data checks."""
 
-from data.pokedex_store import load_learnset, load_pokemon, load_type_chart
+from data.pokedex_store import load_learnset, load_learnsets, load_pokemon, load_type_chart
 
 
 def by_name():
@@ -51,6 +51,14 @@ def test_learnset_has_one_row_per_move_with_how_it_is_learned():
     assert shadow_ball.level == 30
     assert "machine" in shadow_ball.methods
     assert moves["hypnosis"].power is None
+
+
+def test_every_learnset_loads_in_one_go_keyed_by_species():
+    learnsets = load_learnsets()
+
+    assert len(learnsets) == 1025
+    assert learnsets["gengar"] == load_learnset("gengar")
+    assert learnsets["giratina"] == load_learnset("giratina")
 
 
 def test_load_pokedex_wires_data_config_and_season_together():

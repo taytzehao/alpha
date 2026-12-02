@@ -1,16 +1,18 @@
-"""Season rules, read from config/seasons/<name>.toml."""
+"""A league's rules as the Pokédex sees them: who is banned, and which BST caps a Pokémon counts toward.
+
+Built from the same ``config/seasons/<name>.json`` rules the team builder uses.
+"""
 
 from __future__ import annotations
 
-import os
-import tomllib
 from dataclasses import dataclass
-from pathlib import Path
 
 from core.pokedex.pokemon import Pokemon
+from core.pokeleague.catalog import category_members
+from core.pokeleague.rules import LeagueRules, load_rules
 
-SEASONS_DIR = Path(__file__).resolve().parents[2] / "config" / "seasons"
-SPECIES_FLAGS = ("legendary", "mythical", "baby")
+_SPECIES_FLAGS = {"legendary": "legendary", "mythical": "mythical"}
+_LABELS = {"ultra-beast": "Ultra Beast"}
 
 
 @dataclass(frozen=True)
@@ -43,28 +45,21 @@ class Season:
     tier_caps: tuple[TierCap, ...]  # highest `over` first
 
     @classmethod
-    def from_dict(cls, raw: dict) -> Season:
-        bans = []
-        for ban in raw.get("bans", []):
-            flag = ban.get("species_flag")
-            if flag is not None and flag not in SPECIES_FLAGS:
-                raise ValueError(
-                    f"Unknown species_flag {flag!r} in ban {ban['label']!r}; "
-                    f"use one of {', '.join(SPECIES_FLAGS)}"
-                )
-            bans.append(Ban(ban["label"], flag, frozenset(ban.get("pokemon", []))))
-        caps = sorted(
-            (TierCap(c["over"], c["max"]) for c in raw.get("tier_caps", [])),
-            key=lambda c: -c.over,
-        )
-        battle = raw["battle"]
+    def from_rules(cls, rules: LeagueRules) -> Season:
+        bans = [
+            Ban(_LABELS.get(c, c), _SPECIES_FLAGS.get(c), frozenset() if c in _SPECIES_FLAGS else category_members(c))
+            for c in rules.banned_categories
+        ]
+        if rules.banned_pokemon:
+            bans.append(Ban("hand-picked", pokemon=frozenset(rules.banned_pokemon)))
+        caps = sorted((TierCap(c.bst_over, c.max) for c in rules.tier_caps), key=lambda c: -c.over)
         return cls(
-            id=raw["id"],
-            name=raw["name"],
-            level=battle["level"],
-            iv=battle["iv"],
-            ev=battle["ev"],
-            team_size=raw.get("team", {}).get("size", 6),
+            id=rules.season,
+            name=rules.name,
+            level=rules.level,
+            iv=rules.iv,
+            ev=rules.ev,
+            team_size=rules.team_size,
             bans=tuple(bans),
             tier_caps=tuple(caps),
         )
@@ -90,6 +85,5 @@ class Season:
 
 
 def load_season(name: str | None = None) -> Season:
-    name = name or os.environ.get("POKELEAGUE_SEASON", "season1")
-    with open(SEASONS_DIR / f"{name}.toml", "rb") as f:
-        return Season.from_dict(tomllib.load(f))
+    """The season in ``config/seasons/<name>.json`` (default: ``POKELEAGUE_SEASON``, then ``season1``)."""
+    return Season.from_rules(load_rules(name))

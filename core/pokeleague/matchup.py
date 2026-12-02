@@ -19,6 +19,7 @@ to rank candidates well enough for the battle simulator to settle the rest.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from functools import cache
 
 import numpy as np
@@ -77,8 +78,8 @@ class MatchupModel:
 
     @classmethod
     def from_snapshot(cls, rules: LeagueRules) -> MatchupModel:
-        pokemon, moves, chart = _snapshot()
-        return cls(pokemon, moves, chart, rules)
+        data = snapshot()
+        return cls(data.pokemon, data.moves, data.chart, rules)
 
     def win_chance(self, ours: Sequence[TeamMember], theirs: Sequence[TeamMember]) -> np.ndarray:
         """``win[i, j]``: the chance ``ours[i]`` beats ``theirs[j]`` one on one."""
@@ -177,9 +178,20 @@ class MatchupModel:
         return out
 
 
+@dataclass(frozen=True)
+class Snapshot:
+    """The parts of the PokeAPI snapshot the recommender needs, read once per process."""
+
+    pokemon: dict[str, Pokemon]
+    learnsets: dict[str, list[LearnedMove]]
+    moves: dict[str, LearnedMove]
+    chart: TypeChart
+
+
 @cache
-def _snapshot() -> tuple[dict[str, Pokemon], dict[str, LearnedMove], TypeChart]:
+def snapshot() -> Snapshot:
     from data.pokedex_store import load_learnsets, load_pokemon, load_type_chart
 
-    moves = {m.name: m for learnset in load_learnsets().values() for m in learnset}
-    return {p.name: p for p in load_pokemon()}, moves, load_type_chart()
+    learnsets = load_learnsets()
+    moves = {m.name: m for learnset in learnsets.values() for m in learnset}
+    return Snapshot({p.name: p for p in load_pokemon()}, learnsets, moves, load_type_chart())

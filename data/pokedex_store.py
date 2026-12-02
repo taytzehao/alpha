@@ -107,35 +107,47 @@ def load_type_chart(db_path: str | Path = DEFAULT_DB) -> TypeChart:
     return TypeChart(efficacy, types)
 
 
+_LEARNSET_SQL = (
+    "SELECT s.name AS species, m.name, t.name AS type, m.damage_class, m.power, m.accuracy, m.pp, "
+    "group_concat(DISTINCT pm.learn_method) AS methods, "
+    "min(CASE WHEN pm.learn_method = 'level-up' THEN pm.level END) AS level "
+    "FROM pokemon p "
+    "JOIN species s ON s.id = p.species_id "
+    "JOIN pokemon_move pm ON pm.pokemon_id = p.id "
+    "JOIN move m ON m.id = pm.move_id "
+    "JOIN type t ON t.id = m.type_id "
+    "WHERE p.is_default = 1 {where}"
+    "GROUP BY p.id, m.id ORDER BY s.name, m.name"
+)
+
+
+def _learned_move(r: sqlite3.Row) -> LearnedMove:
+    return LearnedMove(
+        name=r["name"],
+        type=r["type"],
+        damage_class=r["damage_class"] or "status",
+        power=r["power"],
+        accuracy=r["accuracy"],
+        pp=r["pp"],
+        methods=tuple(sorted(r["methods"].split(","))),
+        level=r["level"],
+    )
+
+
 def load_learnset(species: str, db_path: str | Path = DEFAULT_DB) -> list[LearnedMove]:
     """Moves the species' default form can learn in any game, one row per move."""
     with closing(_connect(db_path)) as conn:
-        rows = conn.execute(
-            "SELECT m.name, t.name AS type, m.damage_class, m.power, m.accuracy, m.pp, "
-            "group_concat(DISTINCT pm.learn_method) AS methods, "
-            "min(CASE WHEN pm.learn_method = 'level-up' THEN pm.level END) AS level "
-            "FROM pokemon p "
-            "JOIN species s ON s.id = p.species_id "
-            "JOIN pokemon_move pm ON pm.pokemon_id = p.id "
-            "JOIN move m ON m.id = pm.move_id "
-            "JOIN type t ON t.id = m.type_id "
-            "WHERE s.name = ? AND p.is_default = 1 "
-            "GROUP BY m.id ORDER BY m.name",
-            (species,),
-        ).fetchall()
-    return [
-        LearnedMove(
-            name=r["name"],
-            type=r["type"],
-            damage_class=r["damage_class"] or "status",
-            power=r["power"],
-            accuracy=r["accuracy"],
-            pp=r["pp"],
-            methods=tuple(sorted(r["methods"].split(","))),
-            level=r["level"],
-        )
-        for r in rows
-    ]
+        rows = conn.execute(_LEARNSET_SQL.format(where="AND s.name = ? "), (species,)).fetchall()
+    return [_learned_move(r) for r in rows]
+
+
+def load_learnsets(db_path: str | Path = DEFAULT_DB) -> dict[str, list[LearnedMove]]:
+    """``load_learnset`` for every species at once, keyed by species name."""
+    learnsets: dict[str, list[LearnedMove]] = {}
+    with closing(_connect(db_path)) as conn:
+        for r in conn.execute(_LEARNSET_SQL.format(where="")):
+            learnsets.setdefault(r["species"], []).append(_learned_move(r))
+    return learnsets
 
 
 def load_pokedex(db_path: str | Path = DEFAULT_DB) -> Pokedex:
